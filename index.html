@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1418">
+<title>TepatDetik · timer suntik bolus IV</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0b1418;--card:#13222a;--card2:#182b34;--line:#26404b;--ink:#eef4f2;--mut:#9fb3b4;--dim:#6f8689;--acc:#4fd1b5;--acc2:#2aa38a;--warn:#f5b84a;--bad:#ff6b5f;--ok:#58d68d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:24px;margin:6px 0 4px;letter-spacing:-.3px}h2{font-size:15px;color:var(--mut);margin:20px 0 8px;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+p{margin:6px 0}.mut{color:var(--mut)}.dim{color:var(--dim);font-size:13px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}.brand img{width:36px;height:36px;border-radius:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;border:0;background:var(--acc);color:#04231d;font-weight:800;font-size:17px;cursor:pointer}
+.btn:disabled{opacity:.4}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:700}
+.btn.bad{background:var(--bad);color:#2a0603}.btn.sm{min-height:42px;font-size:15px;width:auto;padding:0 14px}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;width:100%;color:var(--ink);text-align:left;font-size:16px;cursor:pointer}
+.item .t{flex:1;min-width:0}.item b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item small{color:var(--mut)}
+.pill{font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.pill.ok{background:#173d30;color:var(--ok)}.pill.no{background:#3d1714;color:var(--bad)}.pill.empty{background:#33301a;color:var(--warn)}
+label.f{display:block;margin:12px 0 4px;font-weight:600;font-size:14px;color:var(--mut)}
+input,textarea,select{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:12px;font-size:16px;font-family:inherit}
+textarea{min-height:70px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);border-color:transparent}
+.chk{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin:8px 0;cursor:pointer;width:100%;color:var(--ink);text-align:left;font-size:16px}
+.chk .box{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-weight:900}
+.chk.on{border-color:var(--acc2)}.chk.on .box{background:var(--acc);border-color:var(--acc);color:#04231d}
+.disc{background:#2a2312;border:1px solid #5a4818;color:#f7e3b0;border-radius:14px;padding:12px 14px;font-size:14px}
+.disc b{color:#ffd87a}
+.foot{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 16px calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:11.5px;color:var(--dim);pointer-events:none}
+nav{display:flex;gap:6px;margin:10px 0}nav button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:12px;padding:10px 4px;font-size:13px;font-weight:700;cursor:pointer}nav button.on{color:var(--ink);border-color:var(--acc2)}
+.big{font-variant-numeric:tabular-nums;font-weight:900;letter-spacing:-2px;line-height:1}
+.ring{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:8px auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.cue{font-size:22px;font-weight:800;text-align:center;margin:6px 0}
+.cue small{display:block;font-size:14px;color:var(--mut);font-weight:600}
+.flash{animation:fl .35s}@keyframes fl{0%{background:#1f5b4f}100%{background:var(--bg)}}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d3640;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90vw}
+.toast.on{opacity:1}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}.seg button.on{background:var(--acc);color:#04231d;border-color:var(--acc)}
+.seg.mode button{padding:12px 4px;font-size:16px;line-height:1.25}.seg.mode small{font-weight:600;font-size:12px;opacity:.8}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}.kv:last-child{border:0}.kv span{color:var(--mut)}
+.stopbig{background:#3d1714;border:2px solid var(--bad);color:#ffd2cc;border-radius:16px;padding:18px;font-weight:700;text-align:center;font-size:17px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="foot" id="foot">Alat bantu pengatur waktu. Isi tabel obat mengikuti SPO tempat dinasmu. Bukan pengganti penilaian klinis.</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(() => {
+'use strict';
+const VER = 'proto-3';
+const KEY = 'tepatdetik.v1';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+// Angka ditolak bila rancu: '1.600' bisa berarti 1600 atau 1,6. Hanya digit dengan satu koma/titik desimal yang diterima.
+const num = (v) => { if (typeof v === 'number') return isFinite(v) ? v : NaN; const t = String(v == null ? '' : v).trim(); if (!/^\d+([.,]\d+)?$/.test(t) || /^[1-9]\d{0,2}\.\d{3}$/.test(t)) return NaN; return parseFloat(t.replace(',', '.')); };
+const fmtN = (x, d = 1) => (Math.round(x * Math.pow(10, d)) / Math.pow(10, d)).toString().replace('.', ',');
+const mmss = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+// Nama obat bolus IV yang sering dipakai. Waktu suntik SENGAJA dikosongkan: diisi pengguna dari SPO/kebijakan tempat dinasnya.
+const TEMPLATE = ['Seftriakson', 'Sefotaksim', 'Seftazidim', 'Meropenem', 'Ampisilin', 'Furosemid', 'Ondansetron', 'Metoklopramid', 'Deksametason', 'Metilprednisolon', 'Omeprazol', 'Pantoprazol', 'Ketorolak', 'Difenhidramin', 'Tramadol', 'Asam traneksamat', 'Fenitoin', 'Diazepam', 'Midazolam', 'Kalsium glukonas 10%'];
+
+let S = {accepted: 0, drugs: [], interval: 15, history: [], place: ''};
+try { const r = localStorage.getItem(KEY); if (r) S = Object.assign(S, JSON.parse(r)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+if (!S.drugs.length && !S.seeded) {
+  S.drugs = TEMPLATE.map((n) => ({id: uid(), name: n, min: null, dil: '', note: '', src: '', noBolus: false, cVal: null, cUnit: 'mg/mL', cPrep: '', maxVal: null, maxUnit: '', compat: ''}));
+  S.drugs.push({id: uid(), name: 'Kalium klorida (KCl) pekat', min: null, dil: '', note: 'KCl pekat tidak boleh disuntikkan bolus. Hanya diencerkan dan diinfus sesuai protokol.', src: '', noBolus: true, cVal: null, cUnit: 'mEq/mL', cPrep: '', maxVal: null, maxUnit: '', compat: ''});
+  S.seeded = 1; save();
+}
+
+let V = {mode: S.mode || 'bolus', screen: S.accepted ? 'home' : 'disc', q: '', edit: null, run: null, pre: {}, tab: 'obat', confirmDel: null};
+const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); };
+const ready = (d) => !d.noBolus && isFinite(d.min) && d.min > 0;
+const dripReady = (d) => isFinite(d.cVal) && d.cVal > 0 && !!CU[d.cUnit];
+// satuan konsentrasi: keluarga satuan dan faktor ke satuan dasar keluarga (mg untuk massa)
+const CU = {'mg/mL': ['mass', 1], 'mcg/mL': ['mass', 0.001], 'unit/mL': ['unit', 1], 'mEq/mL': ['meq', 1], 'mmol/mL': ['mmol', 1]};
+// satuan dosis: [label, keluarga, faktor ke dasar, per kg, per menit]
+const DU = [['mg/jam', 'mass', 1, 0, 0], ['mg/menit', 'mass', 1, 0, 1], ['mcg/jam', 'mass', 0.001, 0, 0], ['mcg/menit', 'mass', 0.001, 0, 1], ['mcg/kg/menit', 'mass', 0.001, 1, 1], ['mcg/kg/jam', 'mass', 0.001, 1, 0], ['mg/kg/jam', 'mass', 1, 1, 0], ['unit/jam', 'unit', 1, 0, 0], ['unit/menit', 'unit', 1, 0, 1], ['unit/kg/jam', 'unit', 1, 1, 0], ['mEq/jam', 'meq', 1, 0, 0], ['mmol/jam', 'mmol', 1, 0, 0]];
+const duOf = (k) => DU.find((u) => u[0] === k);
+const unitsFor = (d) => DU.filter((u) => CU[d.cUnit] && u[1] === CU[d.cUnit][0]);
+// jumlah obat per jam dalam satuan dasar keluarga
+const perHour = (val, u, kg) => val * u[2] * (u[3] ? kg : 1) * (u[4] ? 60 : 1);
+const status = (d) => V.mode === 'drip' ? (dripReady(d) ? '<span class="pill ok">' + fmtN(d.cVal, 3) + ' ' + esc(d.cUnit) + '</span>' : '<span class="pill empty">Belum diisi</span>') : d.noBolus ? '<span class="pill no">Jangan bolus</span>' : ready(d) ? '<span class="pill ok">' + fmtN(d.min) + ' menit</span>' : '<span class="pill empty">Belum diisi</span>';
+
+/* ---------- audio & getar ---------- */
+let AC = null;
+const beep = (f = 880, ms = 120, vol = 0.18) => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; o.connect(g); g.connect(AC.destination); g.gain.setValueAtTime(vol, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + ms / 1000); o.start(); o.stop(AC.currentTime + ms / 1000 + 0.02); } catch (e) {} };
+const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+let WL = null;
+const wake = async (on) => { try { if (on && 'wakeLock' in navigator) WL = await navigator.wakeLock.request('screen'); else if (!on && WL) { await WL.release(); WL = null; } } catch (e) {} };
+
+/* ---------- layar ---------- */
+const DISC_TEXT = '<p><b>TepatDetik hanya alat bantu: pengatur waktu suntik bolus IV dan penghitung laju drip kontinyu (syringe pump).</b></p>' +
+  '<p>• Aplikasi ini <b>tidak berisi rekomendasi</b> dosis, pengenceran, konsentrasi, atau kecepatan pemberian. Semua data obat <b>diisi dan menjadi tanggung jawab pengguna</b>, mengikuti SPO, kebijakan Komite Farmasi dan Terapi, atau arahan apoteker di tempat dinasmu.</p>' +
+  '<p>• Selalu ikuti instruksi dokter, label obat, dan protokol RS. Bila ragu, <b>jangan suntik</b> dan tanyakan apoteker atau dokter.</p>' +
+  '<p>• Timer bisa terganggu bila layar terkunci, baterai hemat daya aktif, atau aplikasi ditutup. Tetap pantau jam dan kondisi pasien.</p>' +
+  '<p>• Jangan memasukkan nama atau identitas pasien. Data tersimpan hanya di HP ini.</p>' +
+  '<p>• Pengembang tidak bertanggung jawab atas akibat penggunaan data yang diisi pengguna.</p>';
+
+function vDisc() {
+  return '<div style="text-align:center;margin:18px 0 6px"><img src="icon-192.png" alt="" style="width:72px;height:72px;border-radius:18px"><h1>TepatDetik</h1><p class="mut">Timer bolus IV dan hitung laju drip, mengikuti aturan tempat dinasmu</p></div>' +
+    '<div class="disc">' + DISC_TEXT + '</div>' +
+    '<button class="chk' + (V.ack ? ' on' : '') + '" data-a="ack"><span class="box">' + (V.ack ? '✓' : '') + '</span><span>Saya sudah membaca dan memahami. Saya akan mengisi data obat sesuai aturan tempat dinas saya.</span></button>' +
+    '<button class="btn" data-a="accept"' + (V.ack ? '' : ' disabled') + '>Mulai</button>';
+}
+
+function vHome() {
+  const q = V.q.trim().toLowerCase();
+  const rd = V.mode === 'drip' ? dripReady : ready;
+  const list = S.drugs.filter((d) => !q || d.name.toLowerCase().includes(q)).sort((a, b) => (rd(b) - rd(a)) || a.name.localeCompare(b.name, 'id'));
+  const nReady = S.drugs.filter(rd).length;
+  const body = V.tab === 'obat'
+    ? '<input id="q" type="search" placeholder="Cari obat…" value="' + esc(V.q) + '" autocomplete="off">' +
+      (nReady ? '' : V.mode === 'drip' ? '<div class="card"><b>Isi dulu konsentrasi drip dari SPO tempat dinasmu.</b><p class="mut" style="font-size:14px">Ketuk satu obat, isi cara penyiapan spuit dan konsentrasinya (misal 100 mg dalam 50 mL = 2 mg/mL). Bisa juga impor tabel dari rekan satu unit lewat menu Bagikan.</p></div>' : '<div class="card"><b>Isi dulu waktu suntik dari SPO tempat dinasmu.</b><p class="mut" style="font-size:14px">Daftar di bawah baru berisi nama obat. Ketuk satu obat, isi waktu suntik minimal dan pengencerannya, lalu timer bisa dipakai. Bisa juga impor tabel dari rekan satu unit lewat menu Bagikan.</p></div>') +
+      '<div id="list">' + list.map((d) => '<button class="item" data-a="pick" data-id="' + d.id + '"><span class="t"><b>' + esc(d.name) + '</b><small>' + esc(V.mode === 'drip' ? (d.cPrep || 'Penyiapan spuit belum diisi') : (d.dil || (d.noBolus ? 'Tidak untuk bolus' : 'Pengenceran belum diisi'))) + '</small></span>' + status(d) + '</button>').join('') + '</div>' +
+      '<button class="btn ghost" data-a="new" style="margin-top:10px">＋ Tambah obat</button>'
+    : V.tab === 'riwayat' ? vHistory() : vShare();
+  return '<div class="top"><div class="brand"><img src="icon-192.png" alt="">TepatDetik</div><button class="btn ghost sm" data-a="about">Info</button></div>' +
+    (S.place ? '<p class="dim">Tabel obat: ' + esc(S.place) + '</p>' : '') +
+    '<div class="seg mode" style="margin:8px 0 4px"><button class="' + (V.mode === 'bolus' ? 'on' : '') + '" data-a="mode" data-v="bolus">Bolus IV<br><small>suntik sekali, pakai timer</small></button><button class="' + (V.mode === 'drip' ? 'on' : '') + '" data-a="mode" data-v="drip">Drip kontinyu<br><small>syringe pump, mL/jam</small></button></div>' +
+    '<nav><button class="' + (V.tab === 'obat' ? 'on' : '') + '" data-a="tab" data-v="obat">Obat (' + nReady + '/' + S.drugs.length + ')</button><button class="' + (V.tab === 'riwayat' ? 'on' : '') + '" data-a="tab" data-v="riwayat">Riwayat</button><button class="' + (V.tab === 'bagikan' ? 'on' : '') + '" data-a="tab" data-v="bagikan">Bagikan</button></nav>' + body;
+}
+
+function vHistory() {
+  if (!S.history.length) return '<div class="card mut">Belum ada riwayat. Bolus yang selesai dengan timer dan drip yang dicatat tersimpan di sini (tanpa data pasien).</div>';
+  return S.history.slice().reverse().slice(0, 60).map((h) => '<div class="card" style="padding:12px 14px"><div class="row" style="justify-content:space-between"><b>' + esc(h.name) + '</b><span class="dim" style="flex:none">' + new Date(h.t).toLocaleString('id-ID', {day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'}) + '</span></div><div class="dim">' + (h.type === 'drip' ? 'Drip ' + esc(h.dose) + ' = ' + esc(h.rate) + ' (spuit ' + esc(h.conc) + ')' : 'Bolus ' + fmtN(h.vol) + ' mL · rencana ' + mmss(h.plan) + ' · aktual ' + mmss(h.act) + (h.stopped ? ' · dihentikan' : '')) + '</div></div>').join('') +
+    '<button class="btn ghost" data-a="clearHist" style="margin-top:8px">' + (V.confirmDel === 'hist' ? 'Ketuk lagi untuk menghapus semua riwayat' : 'Hapus riwayat') + '</button>';
+}
+
+function vShare() {
+  return '<div class="card"><b>Samakan tabel satu unit</b><p class="mut" style="font-size:14px">Kepala ruang atau apoteker cukup mengisi tabel sekali, lalu membagikan filenya. Rekan lain tinggal mengimpor.</p>' +
+    '<label class="f" for="place">Nama tempat dinas / unit (opsional)</label><input id="place" placeholder="misal: IGD RS …" value="' + esc(S.place) + '"></div>' +
+    '<button class="btn" data-a="export">Bagikan tabel obat</button>' +
+    '<label class="btn ghost" style="margin-top:10px">Impor tabel dari file<input type="file" id="imp" accept=".json,application/json" hidden></label>' +
+    '<p class="dim" style="margin-top:10px">Impor akan <b>mengganti</b> seluruh tabel obat di HP ini. Periksa ulang isinya sesuai SPO tempat dinasmu setelah impor.</p>';
+}
+
+function vEdit() {
+  const d = V.edit;
+  return '<button class="btn ghost sm" data-a="home" style="margin-bottom:8px">← Kembali</button><h1>' + (d._new ? 'Tambah obat' : 'Ubah data obat') + '</h1>' +
+    '<p class="dim">Isi sesuai SPO / tabel Komite Farmasi dan Terapi tempat dinasmu.</p>' +
+    '<label class="f" for="e-name">Nama obat</label><input id="e-name" value="' + esc(d.name) + '" maxlength="60">' +
+    '<button class="chk' + (d.noBolus ? ' on' : '') + '" data-a="toggleNo" style="margin-top:12px"><span class="box">' + (d.noBolus ? '✓' : '') + '</span><span><b>Tidak boleh disuntik bolus</b><br><small class="mut">Timer akan dikunci untuk obat ini.</small></span></button>' +
+    (d.noBolus ? '' : '<label class="f" for="e-min">Waktu suntik minimal (menit)</label><input id="e-min" inputmode="decimal" placeholder="misal 3" value="' + (isFinite(d.min) && d.min ? String(d.min).replace('.', ',') : '') + '">' +
+      '<label class="f" for="e-dil">Pengenceran / volume di spuit</label><input id="e-dil" placeholder="misal: tidak diencerkan / encerkan dengan … sampai … mL" value="' + esc(d.dil) + '">') +
+    '<h2>Drip kontinyu (syringe pump)</h2>' +
+    '<label class="f" for="e-prep">Cara penyiapan spuit</label><input id="e-prep" placeholder="misal: 100 mg diencerkan NaCl 0,9% sampai 50 mL" value="' + esc(d.cPrep || '') + '">' +
+    '<label class="f" for="e-cval">Konsentrasi di spuit</label><div class="row"><input id="e-cval" inputmode="decimal" placeholder="misal 2" value="' + (isFinite(d.cVal) && d.cVal ? String(d.cVal).replace('.', ',') : '') + '"><select id="e-cunit" style="flex:.8">' + Object.keys(CU).map((u) => '<option' + ((d.cUnit || 'mg/mL') === u ? ' selected' : '') + '>' + u + '</option>').join('') + '</select></div>' +
+    '<label class="f" for="e-max">Dosis maksimal drip (opsional, sesuai SPO)</label><div class="row"><input id="e-max" inputmode="decimal" placeholder="kosongkan bila tidak ada" value="' + (isFinite(d.maxVal) && d.maxVal ? String(d.maxVal).replace('.', ',') : '') + '"><select id="e-maxu" style="flex:.8"><option value="">satuan</option>' + DU.map((u) => '<option' + (d.maxUnit === u[0] ? ' selected' : '') + '>' + u[0] + '</option>').join('') + '</select></div>' +
+    '<label class="f" for="e-compat">Catatan jalur / kompatibilitas</label><input id="e-compat" placeholder="misal: jalur tersendiri, jangan satu jalur dengan …" value="' + esc(d.compat || '') + '">' +
+    '<h2>Lainnya</h2>' +
+    '<label class="f" for="e-note">Catatan (pemantauan, peringatan)</label><textarea id="e-note">' + esc(d.note) + '</textarea>' +
+    '<label class="f" for="e-src">Sumber data</label><input id="e-src" placeholder="misal: SPO IGD No. …, tabel KFT 2026" value="' + esc(d.src) + '">' +
+    '<button class="btn" data-a="saveDrug" style="margin-top:16px">Simpan</button>' +
+    (d._new ? '' : '<button class="btn ghost" data-a="delDrug" style="margin-top:10px">' + (V.confirmDel === d.id ? 'Ketuk lagi untuk menghapus' : 'Hapus obat ini') + '</button>');
+}
+
+function vPick() {
+  const d = S.drugs.find((x) => x.id === V.pickId);
+  if (!d) { V.screen = 'home'; return vHome(); }
+  if (V.mode === 'drip') return vDrip(d);
+  const head = '<button class="btn ghost sm" data-a="home" style="margin-bottom:8px">← Kembali</button><h1>' + esc(d.name) + '</h1>';
+  const info = '<div class="card">' + (d.dil ? '<div class="kv"><span>Pengenceran</span><b>' + esc(d.dil) + '</b></div>' : '') + (ready(d) ? '<div class="kv"><span>Waktu suntik minimal</span><b>' + fmtN(d.min) + ' menit</b></div>' : '') + (d.note ? '<div class="kv"><span>Catatan</span><b style="text-align:right">' + esc(d.note) + '</b></div>' : '') + '<div class="kv"><span>Sumber</span><b>' + esc(d.src || 'belum dicatat') + '</b></div></div>';
+  const edit = '<button class="btn ghost" data-a="editDrug" data-id="' + d.id + '">Ubah data obat</button>';
+  if (d.noBolus) return head + '<div class="stopbig">⛔ Obat ini ditandai TIDAK BOLEH disuntik bolus.<br><span style="font-weight:500;font-size:15px">Ikuti protokol infus di tempat dinasmu.</span></div>' + info + edit;
+  if (!ready(d)) return head + '<div class="card"><b>Waktu suntik belum diisi.</b><p class="mut">Isi dulu dari SPO tempat dinasmu sebelum timer bisa dipakai.</p></div>' + edit;
+  const pre = [['id', 'Identitas pasien dicek dengan 2 identitas (bukan nomor bed)'], ['obat', 'Obat, dosis, dan rute sesuai instruksi'], ['fisik', 'Obat jernih, tidak kedaluwarsa, pengenceran sesuai tabel'], ['akses', 'Akses IV paten, tidak bengkak atau nyeri']];
+  const allPre = pre.every((p) => V.pre[p[0]]);
+  const vol = num(V.vol), ok = allPre && isFinite(vol) && vol > 0;
+  return head + info +
+    '<h2>Cek sebelum suntik</h2>' + pre.map((p) => '<button class="chk' + (V.pre[p[0]] ? ' on' : '') + '" data-a="pre" data-k="' + p[0] + '"><span class="box">' + (V.pre[p[0]] ? '✓' : '') + '</span><span>' + p[1] + '</span></button>').join('') +
+    '<h2>Atur timer</h2><label class="f" for="vol">Volume di spuit (mL)</label><input id="vol" inputmode="decimal" placeholder="misal 10" value="' + esc(V.vol || '') + '">' +
+    '<label class="f">Tanda setiap</label><div class="seg">' + [10, 15, 20, 30].map((s) => '<button class="' + (S.interval === s ? 'on' : '') + '" data-a="int" data-v="' + s + '">' + s + ' detik</button>').join('') + '</div>' +
+    '<label class="f" for="dur">Lama suntik (menit)</label><input id="dur" inputmode="decimal" value="' + esc(V.dur || String(d.min).replace('.', ',')) + '"><p class="dim">Minimal ' + fmtN(d.min) + ' menit sesuai tabel. Boleh lebih lama, tidak bisa lebih cepat.</p>' +
+    '<div id="plan">' + planText(d) + '</div>' +
+    '<button class="btn" data-a="start" style="margin-top:14px"' + (ok ? '' : ' disabled') + '>Mulai suntik</button>' + edit;
+}
+
+const DPRE = [['id', 'Identitas pasien dicek dengan 2 identitas'], ['ins', 'Dosis dan SATUAN sesuai instruksi (per jam / per menit / per kg)'], ['spuit', 'Isi spuit sesuai penyiapan di tabel'], ['jalur', 'Jalur IV dan kompatibilitas dengan obat lain sudah dicek']];
+function dripCalc(d) {
+  const res = {ok: false};
+  if (!d || !dripReady(d)) return res;
+  const u = duOf(V.dzu) || unitsFor(d)[0]; const val = num(V.dz), kg = num(V.kg);
+  res.u = u;
+  if (!u || !isFinite(val) || val <= 0) { res.msg = V.dz ? 'Angka dosis tidak terbaca. Tulis ribuan tanpa titik (1600) dan desimal dengan koma (1,6).' : 'Isi dosis sesuai instruksi.'; return res; }
+  if (u[3] && !(isFinite(kg) && kg > 0)) { res.msg = 'Isi berat badan pasien (kg).'; return res; }
+  if (u[3] && kg > 300) { res.msg = 'Berat badan tidak wajar, cek ulang.'; return res; }
+  const ph = perHour(val, u, kg), conc = d.cVal * CU[d.cUnit][1];
+  const rate = ph / conc;
+  res.ok = true; res.rate = rate; res.ph = ph;
+  res.doseTxt = fmtN(val, 3) + ' ' + u[0] + (u[3] ? ' (BB ' + fmtN(kg) + ' kg)' : '');
+  res.concTxt = fmtN(d.cVal, 3) + ' ' + d.cUnit;
+  res.rateTxt = fmtN(rate, rate < 10 ? 2 : 1) + ' mL/jam';
+  const baseU = CU[d.cUnit][0] === 'mass' ? 'mg' : d.cUnit.split('/')[0];
+  res.steps = [fmtN(val, 3) + ' ' + u[0] + (u[3] ? ' × ' + fmtN(kg) + ' kg' : '') + (u[4] ? ' × 60 menit' : '') + (u[2] !== 1 ? ' ÷ 1000' : '') + ' = ' + fmtN(ph, 3) + ' ' + baseU + '/jam',
+    fmtN(ph, 3) + ' ' + baseU + '/jam ÷ ' + fmtN(conc, 4) + ' ' + baseU + '/mL = ' + res.rateTxt];
+  if (u[2] === 1 && !u[3] && !u[4]) res.steps.shift();
+  res.warn = [];
+  if (d.maxVal && d.maxUnit && duOf(d.maxUnit)) { const mu = duOf(d.maxUnit); if (!mu[3] || (isFinite(kg) && kg > 0)) { const mph = perHour(d.maxVal, mu, kg); if (ph > mph * 1.0001) res.warn.push('Melebihi dosis maksimal di tabel (' + fmtN(d.maxVal, 3) + ' ' + d.maxUnit + '). Konfirmasi ke dokter sebelum dijalankan.'); } else res.warn.push('Isi berat badan untuk mengecek batas dosis maksimal (' + fmtN(d.maxVal, 3) + ' ' + d.maxUnit + ').'); }
+  if (rate < 0.1) res.warn.push('Laju di bawah 0,1 mL/jam: di bawah ketelitian banyak syringe pump. Tanyakan pengenceran lain ke apoteker/dokter.');
+  if (rate > 100) res.warn.push('Laju di atas 100 mL/jam: tidak lazim untuk syringe pump. Cek ulang dosis, satuan, dan konsentrasi.');
+  res.summary = d.name + ' drip ' + res.doseTxt + ' = ' + res.rateTxt + ' (spuit ' + res.concTxt + (d.cPrep ? ': ' + d.cPrep : '') + ') · dihitung TepatDetik ' + new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'});
+  return res;
+}
+function dripOut(d) {
+  const r = dripCalc(d), allPre = DPRE.every((p) => V.pre['d_' + p[0]]);
+  if (!r.ok) return '<p class="dim">' + esc(r.msg || '') + '</p>';
+  if (!allPre) return '<div class="card mut">Centang keempat cek di atas untuk menampilkan laju syringe pump.</div>';
+  return '<div class="card" style="text-align:center;border-color:var(--acc2)"><div class="dim">Atur syringe pump</div><div class="big" style="font-size:52px;margin:6px 0">' + esc(r.rateTxt.replace(' mL/jam', '')) + '<span style="font-size:22px;letter-spacing:0"> mL/jam</span></div><div class="dim">' + esc(r.doseTxt) + ' · spuit ' + esc(r.concTxt) + '</div></div>' +
+    r.warn.map((w) => '<div class="stopbig" style="font-size:15px;padding:12px;margin:8px 0">' + esc(w) + '</div>').join('') +
+    '<div class="card"><b>Cara hitung</b>' + r.steps.map((x) => '<div class="kv"><b style="font-weight:600">' + esc(x) + '</b></div>').join('') + '<p class="dim">Minta rekan menghitung ulang (cek ganda) untuk obat high alert.</p></div>' +
+    '<div class="row"><button class="btn ghost" data-a="copyDrip">Salin ringkasan</button><button class="btn" data-a="logDrip">Catat</button></div>';
+}
+function vDrip(d) {
+  const head = '<button class="btn ghost sm" data-a="home" style="margin-bottom:8px">← Kembali</button><h1>' + esc(d.name) + '</h1><p class="dim">Drip kontinyu · syringe pump</p>';
+  const edit = '<button class="btn ghost" data-a="editDrug" data-id="' + d.id + '" style="margin-top:10px">Ubah data obat</button>';
+  if (!dripReady(d)) return head + '<div class="card"><b>Konsentrasi drip belum diisi.</b><p class="mut">Isi cara penyiapan spuit dan konsentrasinya dari SPO tempat dinasmu.</p></div>' + edit;
+  const us = unitsFor(d); const cu = duOf(V.dzu) && us.includes(duOf(V.dzu)) ? V.dzu : us[0][0]; V.dzu = cu; const u = duOf(cu);
+  return head +
+    '<div class="card"><div class="kv"><span>Penyiapan spuit</span><b style="text-align:right">' + esc(d.cPrep || '—') + '</b></div><div class="kv"><span>Konsentrasi</span><b>' + fmtN(d.cVal, 4) + ' ' + esc(d.cUnit) + '</b></div>' + (d.maxVal ? '<div class="kv"><span>Dosis maks. (tabel)</span><b>' + fmtN(d.maxVal, 3) + ' ' + esc(d.maxUnit) + '</b></div>' : '') + (d.compat ? '<div class="kv"><span>Jalur</span><b style="text-align:right">' + esc(d.compat) + '</b></div>' : '') + '<div class="kv"><span>Sumber</span><b>' + esc(d.src || 'belum dicatat') + '</b></div></div>' +
+    '<h2>Instruksi dokter</h2><div class="row"><input id="dz" inputmode="decimal" placeholder="dosis, misal 10" value="' + esc(V.dz || '') + '"><select id="dzu" style="flex:.9">' + us.map((x) => '<option' + (x[0] === cu ? ' selected' : '') + '>' + x[0] + '</option>').join('') + '</select></div>' +
+    (u[3] || (d.maxUnit && duOf(d.maxUnit) && duOf(d.maxUnit)[3]) ? '<label class="f" for="kg">Berat badan pasien (kg)</label><input id="kg" inputmode="decimal" placeholder="misal 60" value="' + esc(V.kg || '') + '">' : '') +
+    '<h2>Cek sebelum menjalankan pump</h2>' + DPRE.map((p) => '<button class="chk' + (V.pre['d_' + p[0]] ? ' on' : '') + '" data-a="dpre" data-k="' + p[0] + '"><span class="box">' + (V.pre['d_' + p[0]] ? '✓' : '') + '</span><span>' + p[1] + '</span></button>').join('') +
+    '<div id="dout" style="margin-top:12px">' + dripOut(d) + '</div>' + edit;
+}
+
+function planOf(d) {
+  const vol = num(V.vol); let dur = num(V.dur || d.min);
+  if (!isFinite(dur) || dur < d.min) dur = d.min;
+  const T = dur * 60, n = Math.max(1, Math.ceil(T / S.interval));
+  return {vol, T, n, step: isFinite(vol) ? vol / n : NaN, dur};
+}
+function planText(d) {
+  const p = planOf(d);
+  if (!isFinite(p.vol) || p.vol <= 0) return '<p class="dim">Isi volume untuk melihat irama dorongan.</p>';
+  return '<div class="card"><div class="kv"><span>Total waktu</span><b>' + mmss(p.T) + '</b></div><div class="kv"><span>Jumlah tanda</span><b>' + p.n + ' × ' + S.interval + ' detik</b></div><div class="kv"><span>Dorong per tanda</span><b>± ' + fmtN(p.step, 2) + ' mL</b></div><div class="kv"><span>Kecepatan rata-rata</span><b>' + fmtN(p.vol / (p.T / 60), 2) + ' mL/menit</b></div></div>';
+}
+
+function vRun() {
+  const R = V.run;
+  return '<div class="top"><b>' + esc(R.name) + '</b><span class="dim">' + fmtN(R.vol) + ' mL · ' + mmss(R.T) + '</span></div>' +
+    '<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#1d323b" stroke-width="7"/><circle id="arc" cx="50" cy="50" r="45" fill="none" stroke="var(--acc)" stroke-width="7" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="282.7"/></svg>' +
+    '<div class="c"><div class="big" id="left" style="font-size:64px">' + mmss(R.T) + '</div><div class="dim" id="stepn">tanda 0/' + R.n + '</div></div></div>' +
+    '<div class="cue" id="cue">Siap</div>' +
+    '<div class="row" style="margin-top:10px"><button class="btn ghost" data-a="pause" id="pauseBtn">Jeda</button><button class="btn bad" data-a="stop">Hentikan</button></div>' +
+    '<p class="dim" style="text-align:center;margin-top:12px">Hentikan segera bila pasien mengeluh nyeri, sesak, berdebar, gatal, atau tampak tidak baik.</p>';
+}
+
+function vDone() {
+  const R = V.run;
+  return '<div style="text-align:center;margin-top:30px"><div style="font-size:56px">' + (R.stopped ? '⏹' : '✅') + '</div><h1>' + (R.stopped ? 'Dihentikan' : 'Selesai') + '</h1><p class="mut">' + esc(R.name) + ' · ' + fmtN(R.vol) + ' mL · ' + mmss(R.act) + '</p></div>' +
+    (R.stopped ? '<div class="card">Catat waktu dan alasan penghentian di rekam medis, laporkan ke dokter bila ada reaksi, dan ikuti alur pelaporan insiden di tempat dinasmu bila perlu.</div>' : '<div class="card">Bilas jalur IV dengan kecepatan yang sama seperti obat, sesuai SPO tempat dinasmu. Pantau respons pasien.</div>') +
+    '<button class="btn" data-a="home">Kembali ke daftar obat</button>';
+}
+
+function vAbout() {
+  return '<button class="btn ghost sm" data-a="home" style="margin-bottom:8px">← Kembali</button><h1>Tentang TepatDetik</h1>' +
+    '<p class="mut">Kesalahan paling sering dan paling serius saat memberi obat IV adalah salah kecepatan. TepatDetik membantu dua hal: menjaga irama dorongan bolus, dan menghitung laju syringe pump untuk drip kontinyu, keduanya mengikuti tabel yang ditetapkan tempat dinasmu.</p>' +
+    '<h2>Disclaimer</h2><div class="disc">' + DISC_TEXT + '</div>' +
+    '<p class="dim" style="margin-top:12px">Versi ' + VER + ' · berjalan tanpa internet setelah dibuka sekali.</p>';
+}
+
+/* ---------- timer ---------- */
+let TK = null;
+function startRun(d) {
+  const p = planOf(d);
+  V.run = {name: d.name, vol: p.vol, T: p.T, n: p.n, step: p.step, t0: Date.now(), paused: 0, pauseAt: 0, lastStep: 0, act: 0, stopped: false, cd: 3};
+  V.screen = 'run'; render(); wake(true);
+  beep(660, 90); buzz(60);
+  // hitung mundur 3 detik
+  const cd = setInterval(() => {
+    const R = V.run; if (!R) { clearInterval(cd); return; }
+    R.cd--; if (R.cd > 0) { $('cue').textContent = 'Mulai dalam ' + R.cd; beep(660, 90); buzz(60); }
+    else { clearInterval(cd); R.t0 = Date.now(); $('cue').innerHTML = 'Dorong sampai sisa ' + fmtN(Math.max(0, R.vol - R.step), 2) + ' mL<small>tanda 1 dari ' + R.n + '</small>'; beep(990, 160); buzz(150); TK = setInterval(tick, 200); }
+  }, 1000);
+  $('cue').textContent = 'Mulai dalam 3';
+}
+function elapsed(R) { return (R.pauseAt ? R.pauseAt : Date.now()) - R.t0 - R.paused; }
+function tick() {
+  const R = V.run; if (!R || R.pauseAt) return;
+  const e = elapsed(R) / 1000, left = R.T - e;
+  const k = Math.min(R.n, Math.floor(e / S.interval) + 1);
+  if ($('left')) $('left').textContent = mmss(left);
+  if ($('arc')) $('arc').setAttribute('stroke-dashoffset', String(282.7 * Math.max(0, 1 - e / R.T)));
+  if ($('stepn')) $('stepn').textContent = 'tanda ' + Math.min(k, R.n) + '/' + R.n;
+  if (k !== R.lastStep && left > 0.3) {
+    R.lastStep = k;
+    const remain = Math.max(0, R.vol - R.step * k);
+    $('cue').innerHTML = 'Dorong sampai sisa ' + fmtN(remain, 2) + ' mL<small>tanda ' + k + ' dari ' + R.n + '</small>';
+    if (k > 1) { beep(880, 110); buzz(120); document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash'); }
+  }
+  if (left <= 0) finish(false);
+}
+function finish(stopped) {
+  const R = V.run; clearInterval(TK); TK = null; wake(false);
+  R.act = Math.max(0, elapsed(R) / 1000); R.stopped = stopped;
+  S.history.push({t: Date.now(), name: R.name, vol: R.vol, plan: R.T, act: R.act, stopped});
+  if (S.history.length > 300) S.history = S.history.slice(-300);
+  save();
+  if (!stopped) { beep(1180, 250); setTimeout(() => beep(1480, 300), 280); buzz([200, 100, 200]); } else { beep(330, 300); buzz(300); }
+  V.screen = 'done'; render();
+}
+
+/* ---------- ekspor / impor ---------- */
+function exportTable() {
+  const data = {app: 'TepatDetik', format: 1, exported: new Date().toISOString(), place: S.place, drugs: S.drugs.map(({id, ...r}) => r)};
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const name = 'tabel-obat-' + (S.place || 'unit').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.json';
+  const file = new File([blob], name, {type: 'application/json'});
+  if (navigator.canShare && navigator.canShare({files: [file]})) { navigator.share({files: [file], title: 'Tabel obat TepatDetik', text: 'Tabel waktu suntik bolus IV untuk TepatDetik' + (S.place ? ' (' + S.place + ')' : '') + '. Impor lewat menu Bagikan.'}).catch(() => {}); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast('File tabel diunduh');
+}
+function importTable(file) {
+  const fr = new FileReader();
+  fr.onload = () => {
+    try {
+      const d = JSON.parse(fr.result);
+      if (d.app !== 'TepatDetik' || !Array.isArray(d.drugs)) throw new Error('bukan file TepatDetik');
+      const drugs = d.drugs.filter((x) => x && typeof x.name === 'string' && x.name.trim()).slice(0, 300).map((x) => ({id: uid(), name: String(x.name).slice(0, 60), min: isFinite(num(x.min)) && num(x.min) > 0 ? num(x.min) : null, dil: String(x.dil || '').slice(0, 200), note: String(x.note || '').slice(0, 500), src: String(x.src || '').slice(0, 200), noBolus: !!x.noBolus, cVal: isFinite(num(x.cVal)) && num(x.cVal) > 0 ? num(x.cVal) : null, cUnit: CU[x.cUnit] ? x.cUnit : 'mg/mL', cPrep: String(x.cPrep || '').slice(0, 200), maxVal: isFinite(num(x.maxVal)) && num(x.maxVal) > 0 ? num(x.maxVal) : null, maxUnit: duOf(x.maxUnit) ? x.maxUnit : '', compat: String(x.compat || '').slice(0, 200)}));
+      if (!drugs.length) throw new Error('kosong');
+      S.drugs = drugs; S.place = String(d.place || '').slice(0, 80); save(); V.tab = 'obat'; render();
+      toast('Tabel diimpor: ' + drugs.length + ' obat. Periksa ulang isinya.');
+    } catch (e) { toast('Gagal impor: file tidak dikenali'); }
+  };
+  fr.readAsText(file);
+}
+
+/* ---------- render & event ---------- */
+function render() {
+  const s = V.screen;
+  $('app').innerHTML = s === 'disc' ? vDisc() : s === 'edit' ? vEdit() : s === 'pick' ? vPick() : s === 'run' ? vRun() : s === 'done' ? vDone() : s === 'about' ? vAbout() : vHome();
+  $('foot').style.display = s === 'run' ? 'none' : '';
+  window.scrollTo(0, 0);
+}
+const A = {
+  ack: () => { V.ack = !V.ack; },
+  accept: () => { if (!V.ack) return; S.accepted = Date.now(); save(); V.screen = 'home'; },
+  home: () => { V.screen = 'home'; V.confirmDel = null; },
+  about: () => { V.screen = 'about'; },
+  tab: (d) => { V.tab = d.v; V.confirmDel = null; },
+  new: () => { V.edit = {id: uid(), name: '', min: null, dil: '', note: '', src: '', noBolus: false, cVal: null, cUnit: 'mg/mL', cPrep: '', maxVal: null, maxUnit: '', compat: '', _new: true}; V.screen = 'edit'; },
+  pick: (d) => { V.pickId = d.id; V.pre = {}; V.vol = ''; V.dur = ''; V.dz = ''; V.dzu = ''; V.kg = ''; V.screen = 'pick'; },
+  mode: (d) => { V.mode = d.v; S.mode = d.v; save(); },
+  dpre: (d) => { V.pre['d_' + d.k] = !V.pre['d_' + d.k]; },
+  copyDrip: () => { const r = dripCalc(S.drugs.find((x) => x.id === V.pickId)); if (!r.ok) return 'keep'; const txt = r.summary; try { navigator.clipboard.writeText(txt).then(() => toast('Ringkasan disalin'), () => toast(txt)); } catch (e) { toast(txt); } return 'keep'; },
+  logDrip: () => { const d = S.drugs.find((x) => x.id === V.pickId); const r = dripCalc(d); if (!r.ok) return 'keep'; S.history.push({t: Date.now(), type: 'drip', name: d.name, dose: r.doseTxt, rate: r.rateTxt, conc: r.concTxt}); save(); toast('Tercatat di riwayat'); return 'keep'; },
+  editDrug: (d) => { const x = S.drugs.find((y) => y.id === d.id); if (x) { V.edit = Object.assign({}, x); V.screen = 'edit'; } },
+  toggleNo: () => { readEdit(); V.edit.noBolus = !V.edit.noBolus; },
+  saveDrug: () => {
+    readEdit(); const e = V.edit;
+    if (!e.name.trim()) { toast('Nama obat wajib diisi'); return 'keep'; }
+    if (!e.noBolus && e.minRaw && !(isFinite(e.min) && e.min > 0 && e.min <= 120)) { toast('Waktu suntik harus angka 0–120 menit'); return 'keep'; }
+    if (e.cRaw && !(isFinite(e.cVal) && e.cVal > 0)) { toast('Konsentrasi tidak terbaca. Ribuan tanpa titik (1600), desimal pakai koma (1,6)'); return 'keep'; }
+    if (e.maxRaw && !(isFinite(e.maxVal) && e.maxVal > 0)) { toast('Dosis maksimal harus angka lebih dari 0'); return 'keep'; }
+    if (e.maxRaw && e.maxUnit && duOf(e.maxUnit) && CU[e.cUnit] && duOf(e.maxUnit)[1] !== CU[e.cUnit][0]) { toast('Satuan dosis maksimal tidak cocok dengan satuan konsentrasi'); return 'keep'; }
+    if (e.maxRaw && !e.maxUnit) { toast('Pilih satuan dosis maksimal'); return 'keep'; }
+    const clean = {id: e.id, name: e.name.trim(), min: e.noBolus ? null : (isFinite(e.min) && e.min > 0 ? e.min : null), dil: (e.dil || '').trim(), note: e.note.trim(), src: e.src.trim(), noBolus: !!e.noBolus, cVal: isFinite(e.cVal) && e.cVal > 0 ? e.cVal : null, cUnit: e.cUnit || 'mg/mL', cPrep: (e.cPrep || '').trim(), maxVal: isFinite(e.maxVal) && e.maxVal > 0 ? e.maxVal : null, maxUnit: isFinite(e.maxVal) && e.maxVal > 0 ? e.maxUnit : '', compat: (e.compat || '').trim()};
+    const i = S.drugs.findIndex((x) => x.id === e.id); if (i >= 0) S.drugs[i] = clean; else S.drugs.push(clean);
+    save(); toast('Tersimpan'); V.pickId = clean.id; V.pre = {}; V.vol = ''; V.dur = ''; V.dz = ''; V.dzu = ''; V.kg = ''; V.screen = 'pick';
+  },
+  delDrug: () => { const id = V.edit.id; if (V.confirmDel !== id) { V.confirmDel = id; return; } S.drugs = S.drugs.filter((x) => x.id !== id); save(); V.confirmDel = null; V.screen = 'home'; toast('Obat dihapus'); },
+  pre: (d) => { V.pre[d.k] = !V.pre[d.k]; },
+  int: (d) => { S.interval = parseInt(d.v, 10); save(); },
+  start: () => { const d = S.drugs.find((x) => x.id === V.pickId); if (!d || !ready(d)) return; const p = planOf(d); if (!isFinite(p.vol) || p.vol <= 0) return; if (num(V.dur) && num(V.dur) < d.min) toast('Lama suntik dinaikkan ke minimal ' + fmtN(d.min) + ' menit'); startRun(d); return 'keep'; },
+  pause: () => { const R = V.run; if (!R || R.cd > 0) return 'keep'; if (R.pauseAt) { R.paused += Date.now() - R.pauseAt; R.pauseAt = 0; R.lastStep = 0; $('pauseBtn').textContent = 'Jeda'; } else { R.pauseAt = Date.now(); $('pauseBtn').textContent = 'Lanjut'; $('cue').innerHTML = 'Dijeda<small>tahan dorongan</small>'; } return 'keep'; },
+  stop: () => { if (!V.run) return 'keep'; if (V.run.cd > 0) { V.run = null; V.screen = 'pick'; wake(false); return; } finish(true); return 'keep'; },
+  export: () => { exportTable(); return 'keep'; },
+  clearHist: () => { if (V.confirmDel !== 'hist') { V.confirmDel = 'hist'; return; } S.history = []; save(); V.confirmDel = null; toast('Riwayat dihapus'); }
+};
+function readEdit() {
+  const e = V.edit; if (!e) return;
+  if ($('e-name')) e.name = $('e-name').value;
+  if ($('e-min')) { e.minRaw = $('e-min').value.trim(); e.min = num(e.minRaw); }
+  if ($('e-dil')) e.dil = $('e-dil').value;
+  if ($('e-note')) e.note = $('e-note').value;
+  if ($('e-src')) e.src = $('e-src').value;
+  if ($('e-prep')) e.cPrep = $('e-prep').value;
+  if ($('e-cval')) { e.cRaw = $('e-cval').value.trim(); e.cVal = num(e.cRaw); }
+  if ($('e-cunit')) e.cUnit = $('e-cunit').value;
+  if ($('e-max')) { e.maxRaw = $('e-max').value.trim(); e.maxVal = num(e.maxRaw); }
+  if ($('e-maxu')) e.maxUnit = $('e-maxu').value;
+  if ($('e-compat')) e.compat = $('e-compat').value;
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {}
+  const r = A[b.dataset.a] && A[b.dataset.a](b.dataset);
+  if (r !== 'keep') render();
+});
+document.addEventListener('input', (ev) => {
+  const t = ev.target;
+  if (t.id === 'q') { V.q = t.value; const y = window.scrollY; render(); const q = $('q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); window.scrollTo(0, y); }
+  if (t.id === 'vol' || t.id === 'dur') { V[t.id] = t.value; const d = S.drugs.find((x) => x.id === V.pickId); if (d && $('plan')) $('plan').innerHTML = planText(d); const sb = document.querySelector('[data-a="start"]'); if (sb) { const allPre = ['id', 'obat', 'fisik', 'akses'].every((k) => V.pre[k]); const v = num(V.vol); sb.disabled = !(allPre && isFinite(v) && v > 0); } }
+  if (t.id === 'place') { S.place = t.value.slice(0, 80); save(); }
+  if (t.id === 'dz' || t.id === 'kg') { V[t.id] = t.value; const d = S.drugs.find((x) => x.id === V.pickId); if (d && $('dout')) $('dout').innerHTML = dripOut(d); }
+});
+document.addEventListener('change', (ev) => { if (ev.target.id === 'imp' && ev.target.files[0]) importTable(ev.target.files[0]); if (ev.target.id === 'dzu') { V.dzu = ev.target.value; render(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && V.run && TK) wake(true); });
+window.addEventListener('beforeunload', (e) => { if (V.run && TK) { e.preventDefault(); e.returnValue = ''; } });
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+render();
+})();
+</script>
+</body>
+</html>
