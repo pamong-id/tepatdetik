@@ -10,10 +10,10 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 @font-face{font-family:BG;src:url(font.woff2) format('woff2');font-weight:200 800;font-display:swap}
-:root{--bg:#EDF3FD;--card:#fff;--card2:#fff;--line:#D3DFF2;--ink:#12264A;--mut:#435679;--dim:#55678A;--acc:#1B57C4;--onacc:#fff;--acc2:#1B57C4;--track:#DCE6F7;--gb:#1B57C4;--warnbg:#fff;--warnink:#12264A;--warnln:#F2B705;--badbg:#FFE1DE;--badink:#8E1710;--okbg:#D9F2E2;--okink:#175C34}
-body.night{--track:#fff;--gb:#EDF2FF;--warnln:transparent;--bg:#0C1428;--card:#17223D;--card2:#1D2A49;--line:#34456E;--ink:#EDF2FF;--mut:#B4C1E0;--dim:#9AA9CC;--acc:#EDF2FF;--onacc:#0C1428;--acc2:#7FB2FF;--warnbg:#3A2F0C;--warnink:#FFE59A;--badbg:#4A1713;--badink:#FFC9C3;--okbg:#143A25;--okink:#A9E8C2}
+:root{--bg:#EDF3FD;--card:#fff;--card2:#fff;--line:#D3DFF2;--ink:#12264A;--mut:#435679;--dim:#55678A;--acc:#1B57C4;--onacc:#fff;--acc2:#1B57C4;--track:#DCE6F7;--gb:#1B57C4;--tube:#fff;--glass:#12264A;--in:#fff;--flash:#FAD3E0;--warnbg:#fff;--warnink:#12264A;--warnln:#F2B705;--badbg:#FFE1DE;--badink:#8E1710;--okbg:#D9F2E2;--okink:#175C34}
+body.night{--bg:#0B1220;--card:#141D2F;--card2:#1A2539;--line:#2A3853;--ink:#E2E8F3;--mut:#A6B3CB;--dim:#8E9CB7;--acc:#5E95EE;--onacc:#08111F;--acc2:#8DB5F7;--track:#26344F;--gb:#9DBEF6;--warnbg:transparent;--warnink:#D8C48C;--warnln:#5E4E1E;--badbg:#3A1518;--badink:#FFC2BC;--okbg:#12301F;--okink:#96D6B0;--tube:#22304A;--glass:#E2E8F3;--in:#0F1828;--flash:#33182A}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:BG,system-ui,sans-serif;font-size:16px;line-height:1.45}
+body{min-height:100vh}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:BG,system-ui,sans-serif;font-size:16px;line-height:1.45}
 button,input,select,textarea{font-family:inherit}
 .wrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
 h1{font-size:28px;margin:6px 0 4px;letter-spacing:-.8px;line-height:1.15;font-weight:800}h2{font-size:18px;margin:24px 0 8px;font-weight:800;letter-spacing:-.3px}
@@ -41,11 +41,11 @@ textarea{min-height:76px}input::placeholder{color:var(--dim);font-weight:400}
 .nav button{flex:1;border:0;background:transparent;color:var(--mut);border-radius:14px;min-height:50px;font-size:15px;font-weight:700;cursor:pointer}.nav button.on{background:var(--acc);color:var(--onacc)}
 .big,.huge,.cdown{font-variant-numeric:tabular-nums;font-weight:800;line-height:1}.big{letter-spacing:-2px}.huge{font-size:72px;letter-spacing:-4px}
 .pt{display:block;width:100%;border:0;border-radius:22px;padding:14px 16px;margin:10px 0;color:var(--ink);background:var(--card);text-align:left;font-size:15px;cursor:pointer}
-.ptop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.bed{font-size:19px;font-weight:800;background:var(--c2);color:var(--c3);border-radius:12px;padding:4px 12px}body.night .pt{background:var(--c1);color:#14213D}body.night .bed{background:none;color:inherit;padding:0;font-size:20px}.el{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.bed{font-size:19px;font-weight:800;background:var(--c2);color:var(--c3);border-radius:12px;padding:4px 12px}body.night .pt{border:1.5px solid var(--line)}body.night .tap{background:#D8AA2A}body.night .al .btn{background:#E2E8F3}body.night #alert{background:rgba(3,7,14,.8)}body.night .btn.bad{background:#B3312C}.el{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cdown{display:block;font-size:46px;letter-spacing:-2px;margin:6px 0 10px}.tube{display:block;height:14px;border-radius:9px;background:var(--track);margin-bottom:8px;overflow:hidden}.tube i{display:block;height:100%;border-radius:9px}
 .empty{text-align:center;padding:4px 0 6px;overflow:hidden}.chrow{display:flex;align-items:center;gap:14px;margin:14px 0}
 .cue{font-size:23px;font-weight:800;text-align:center;margin:6px 0;line-height:1.25}.cue small{display:block;font-size:15px;color:var(--mut);font-weight:600}
-.flash{animation:fl .35s}@keyframes fl{0%{background:#FAD3E0}100%{background:var(--bg)}}
+.flash{animation:fl .35s}@keyframes fl{0%{background:var(--flash)}100%{background:var(--bg)}}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#12264A;color:#fff;padding:11px 16px;border-radius:14px;font-size:15px;opacity:0;transition:.25s;pointer-events:none;z-index:9;width:max-content;max-width:88vw}.toast.on{opacity:1}
 .seg{display:flex;gap:6px}.seg button{flex:1;padding:12px 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;min-height:50px}.seg button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}.kv:last-child{border:0}
@@ -65,7 +65,7 @@ textarea{min-height:76px}input::placeholder{color:var(--dim);font-weight:400}
 <script>
 (() => {
 'use strict';
-const VER = 'titis-2';
+const VER = 'titis-3';
 const KEY = 'tepatdetik.v1';
 const LIBV = 2, ACCV = 3;
 const $ = (id) => document.getElementById(id);
@@ -336,7 +336,7 @@ function vReady() {
 function vRun() {
   const R = V.run;
   return '<div class="top"><b style="font-size:19px">' + esc(R.name) + ' ' + esc(R.dose) + '</b><span class="dim">' + fmtN(R.vol, 2) + ' mL · ' + mmss(R.T) + '</span></div>' +
-    '<svg viewBox="0 0 300 250" width="100%" style="max-height:44vh" role="img" aria-label="Sisa obat di selang"><path d="M34 0V96Q34 150 88 150H212Q266 150 266 204V250" fill="none" stroke="#fff" stroke-width="30"/><path id="arc" d="M34 0V96Q34 150 88 150H212Q266 150 266 204V250" pathLength="100" fill="none" stroke="#F06292" stroke-width="20" stroke-dasharray="100 200" stroke-dashoffset="0"/><circle cx="34" cy="16" r="15" fill="#2E9E5B"/><circle cx="266" cy="224" r="15" fill="#F7C531"/><text id="left" x="166" y="92" text-anchor="middle" fill="currentColor" style="font:800 84px BG,sans-serif;letter-spacing:-4px;font-variant-numeric:tabular-nums">' + mmss(R.T) + '</text><text id="stepn" x="150" y="206" text-anchor="middle" fill="currentColor" style="font:600 16px BG,sans-serif">tanda 0/' + R.n + '</text></svg>' +
+    '<svg viewBox="0 0 300 250" width="100%" style="max-height:44vh" role="img" aria-label="Sisa obat di selang"><path d="M34 0V96Q34 150 88 150H212Q266 150 266 204V250" fill="none" stroke="var(--tube)" stroke-width="30"/><path id="arc" d="M34 0V96Q34 150 88 150H212Q266 150 266 204V250" pathLength="100" fill="none" stroke="#F06292" stroke-width="20" stroke-dasharray="100 200" stroke-dashoffset="0"/><circle cx="34" cy="16" r="15" fill="#2E9E5B"/><circle cx="266" cy="224" r="15" fill="#F7C531"/><text id="left" x="166" y="92" text-anchor="middle" fill="currentColor" style="font:800 84px BG,sans-serif;letter-spacing:-4px;font-variant-numeric:tabular-nums">' + mmss(R.T) + '</text><text id="stepn" x="150" y="206" text-anchor="middle" fill="currentColor" style="font:600 16px BG,sans-serif">tanda 0/' + R.n + '</text></svg>' +
     '<div class="cue" id="cue">Siap</div>' +
     '<div class="row" style="margin-top:10px"><button class="btn ghost" data-a="pause" id="pauseBtn">Jeda</button><button class="btn bad" data-a="stop">Hentikan</button></div>' +
     '<p class="dim" style="text-align:center;margin-top:12px">Hentikan segera bila pasien mengeluh nyeri, sesak, berdebar, gatal, atau tampak tidak baik.</p>';
@@ -648,7 +648,7 @@ function mtFrame() {
   }
   requestAnimationFrame(mtFrame);
 }
-const chamber = (c) => '<svg viewBox="0 0 130 206" width="118" height="188" role="img" aria-label="Tabung tetes infus" style="flex:none"><rect x="52" y="4" width="26" height="26" rx="6" fill="' + c + '"/><rect x="22" y="28" width="86" height="150" rx="22" fill="#fff" stroke="#14213D" stroke-width="3"/><path d="M24 130H106V156Q106 176 86 176H44Q24 176 24 156Z" fill="#F06292"/><ellipse id="rp" cx="65" cy="130" rx="4" ry="2" fill="#fff" opacity="0"/><rect x="60" y="28" width="10" height="12" fill="#14213D"/><path id="dr" d="M0 -11Q8 1 8 6A8 8 0 0 1 -8 6Q-8 1 0 -11Z" fill="#F06292" transform="translate(65 50) scale(.5)"/><rect x="58" y="178" width="14" height="26" fill="' + c + '"/></svg>';
+const chamber = (c) => '<svg viewBox="0 0 130 206" width="118" height="188" role="img" aria-label="Tabung tetes infus" style="flex:none"><rect x="52" y="4" width="26" height="26" rx="6" fill="' + c + '"/><rect x="22" y="28" width="86" height="150" rx="22" fill="var(--in)" stroke="var(--glass)" stroke-width="3"/><path d="M24 130H106V156Q106 176 86 176H44Q24 176 24 156Z" fill="#F06292"/><ellipse id="rp" cx="65" cy="130" rx="4" ry="2" fill="#fff" opacity="0"/><rect x="60" y="28" width="10" height="12" fill="var(--glass)"/><path id="dr" d="M0 -11Q8 1 8 6A8 8 0 0 1 -8 6Q-8 1 0 -11Z" fill="#F06292" transform="translate(65 50) scale(.5)"/><rect x="58" y="178" width="14" height="26" fill="' + c + '"/></svg>';
 const mtBtns = () => '<div class="row"><button class="btn ghost" data-a="mt" id="mtb">' + (MT.on ? 'Berhenti' : 'Lihat irama') + '</button><button class="btn ghost" data-a="mts" id="mtsb" aria-pressed="' + MT.snd + '">Bunyi: ' + (MT.snd ? 'nyala' : 'mati') + '</button></div>' +
   '<button class="btn tap" data-a="tap">Ketuk tiap tetes sungguhan jatuh</button><div id="tapo" aria-live="polite">' + tapText() + '</div>';
 const TP = {l: [], r: 0};
@@ -663,7 +663,7 @@ function tapText() {
 function vWard() {
   const l = S.inf.slice().sort((a, b) => a.end - b.end), now = Date.now();
   return (l.length ? l.map((i) => { const s = stage(i, now); return '<button class="pt" data-a="openInf" data-id="' + i.id + '" style="' + cvar(i) + '"><span class="ptop"><b class="bed">Bed ' + esc(i.bed) + '</b><span id="st' + i.id + '">' + stText(i, s) + '</span></span><span class="cdown" id="cd' + i.id + '">' + (i.paused ? 'Klem ditutup' : s === 3 ? 'Habis' : hms((i.end - now) / 1000)) + '</span><span class="tube"><i id="br' + i.id + '" style="width:' + Math.round(mlLeft(i, now) / i.vol * 100) + '%;background:var(--c2)"></i></span><span class="ptop"><span class="el">' + esc(i.name) + '</span><span id="ml' + i.id + '">± ' + fmtN(mlLeft(i, now), 0) + ' mL</span></span></button>'; }).join('') + '<p class="dim">Boleh pindah aplikasi. Jangan menggeser Titis keluar dari daftar aplikasi terakhir. Hitungan ini perkiraan, tetap cek infus langsung.</p>'
-    : '<div class="empty"><svg viewBox="0 0 300 150" width="100%" style="max-width:300px" aria-hidden="true"><path d="M40 0V46Q40 78 72 78H228Q260 78 260 110V150" fill="none" stroke="#fff" stroke-width="22"/><path d="M40 0V46Q40 78 72 78H150" fill="none" stroke="#F06292" stroke-width="14" stroke-linecap="round"/><circle cx="40" cy="20" r="11" fill="#2E9E5B"/><circle cx="205" cy="78" r="11" fill="#2F7DE1"/><circle cx="260" cy="124" r="11" fill="#F7C531"/></svg><h1>Belum ada infus berjalan</h1><p class="mut">Pasang sampai ' + MAXRUN + ' pasien. Titis bersuara sebelum infusnya habis.</p></div>') +
+    : '<div class="empty"><svg viewBox="0 0 300 150" width="100%" style="max-width:300px" aria-hidden="true"><path d="M40 0V46Q40 78 72 78H228Q260 78 260 110V150" fill="none" stroke="var(--tube)" stroke-width="22"/><path d="M40 0V46Q40 78 72 78H150" fill="none" stroke="#F06292" stroke-width="14" stroke-linecap="round"/><circle cx="40" cy="20" r="11" fill="#2E9E5B"/><circle cx="205" cy="78" r="11" fill="#2F7DE1"/><circle cx="260" cy="124" r="11" fill="#F7C531"/></svg><h1>Belum ada infus berjalan</h1><p class="mut">Pasang sampai ' + MAXRUN + ' pasien. Titis bersuara sebelum infusnya habis.</p></div>') +
     '<button class="btn" data-a="newDrip" style="margin-top:12px">Infus baru</button><button class="btn ghost" data-a="tab" data-v="obat" style="margin-top:10px">Suntik atau pilih obat</button>' +
     (S.tested ? '' : '<button class="btn ghost" data-a="goTest" style="margin-top:10px">Tes suara di HP ini dulu</button>');
 }
@@ -721,7 +721,7 @@ function vMore() {
 /* ---------- render & event ---------- */
 const SCR = {disc: vDisc, edit: vEdit, pick: vPick, ready: vReady, run: vRun, done: vDone, about: vAbout, drip: vDripSet, inf: vInf, test: vTest, hist: () => back('home', 'Kembali') + '<h1>Riwayat</h1>' + vHistory(), share: () => back('home', 'Kembali') + '<h1>Bagikan tabel</h1>' + vShare()};
 function render() {
-  const s = V.screen; document.body.classList.toggle('night', !!S.night);
+  const s = V.screen; document.body.classList.toggle('night', !!S.night); document.documentElement.style.background = S.night ? '#0B1220' : ''; document.querySelector('meta[name=theme-color]').content = S.night ? '#0B1220' : '#EDF3FD';
   $('app').innerHTML = (SCR[s] || vHome)();
   const n = $('nav'); n.hidden = s !== 'home'; n.innerHTML = '<div>' + NAV.map((t) => '<button class="' + (V.tab === t[0] ? 'on' : '') + '" data-a="tab" data-v="' + t[0] + '">' + t[1] + (t[0] === 'pasien' && S.inf.length ? ' ' + S.inf.length : '') + '</button>').join('') + '</div>';
   if (s === 'home' || s === 'inf') ward();
