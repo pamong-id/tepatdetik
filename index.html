@@ -3,66 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1418">
-<title>TepatDetik · timer suntik bolus IV</title>
+<meta name="theme-color" content="#F3F7FF">
+<title>Titis · laju infus dan obat IV</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#0b1418;--card:#13222a;--card2:#182b34;--line:#26404b;--ink:#eef4f2;--mut:#9fb3b4;--dim:#6f8689;--acc:#4fd1b5;--acc2:#2aa38a;--warn:#f5b84a;--bad:#ff6b5f;--ok:#58d68d}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
-.wrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
-h1{font-size:24px;margin:6px 0 4px;letter-spacing:-.3px}h2{font-size:15px;color:var(--mut);margin:20px 0 8px;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
-p{margin:6px 0}.mut{color:var(--mut)}.dim{color:var(--dim);font-size:13px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}.brand img{width:36px;height:36px;border-radius:10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;border:0;background:var(--acc);color:#04231d;font-weight:800;font-size:17px;cursor:pointer}
-.btn:disabled{opacity:.4}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:700}
-.btn.bad{background:var(--bad);color:#2a0603}.btn.sm{min-height:42px;font-size:15px;width:auto;padding:0 14px}
-.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
-.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;width:100%;color:var(--ink);text-align:left;font-size:16px;cursor:pointer}
-.item .t{flex:1;min-width:0}.item b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item small{color:var(--mut)}
-.pill{font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;white-space:nowrap}
-.pill.ok{background:#173d30;color:var(--ok)}.pill.no{background:#3d1714;color:var(--bad)}.pill.empty{background:#33301a;color:var(--warn)}
+@font-face{font-family:BG;src:url(font.woff2) format('woff2');font-weight:200 800;font-display:swap}
+:root{--bg:#F3F7FF;--card:#fff;--card2:#fff;--line:#CBD7EE;--ink:#14213D;--mut:#46557A;--dim:#566488;--acc:#14213D;--onacc:#fff;--acc2:#2F7DE1;--warnbg:#FFF0BF;--warnink:#4D3900;--badbg:#FFE1DE;--badink:#8E1710;--okbg:#D9F2E2;--okink:#175C34}
+body.night{--bg:#0C1428;--card:#17223D;--card2:#1D2A49;--line:#34456E;--ink:#EDF2FF;--mut:#B4C1E0;--dim:#9AA9CC;--acc:#EDF2FF;--onacc:#0C1428;--acc2:#7FB2FF;--warnbg:#3A2F0C;--warnink:#FFE59A;--badbg:#4A1713;--badink:#FFC9C3;--okbg:#143A25;--okink:#A9E8C2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:BG,system-ui,sans-serif;font-size:16px;line-height:1.45}
+button,input,select,textarea{font-family:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+h1{font-size:28px;margin:6px 0 4px;letter-spacing:-.8px;line-height:1.15;font-weight:800}h2{font-size:18px;margin:24px 0 8px;font-weight:800;letter-spacing:-.3px}
+p{margin:6px 0}.mut{color:var(--mut)}.dim{color:var(--dim);font-size:14px}a{color:var(--acc2)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.logo{height:42px;display:block}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border-radius:18px;border:0;background:var(--acc);color:var(--onacc);font-weight:800;font-size:17px;cursor:pointer;padding:8px 14px}
+.btn:disabled{opacity:.35}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink);font-weight:700}
+.btn.bad{background:#C62828;color:#fff}.btn.sm{min-height:46px;font-size:15px;width:auto;border-radius:14px}
+.btn.tap{background:#F7C531;color:#14213D;margin-top:10px;min-height:72px;touch-action:manipulation}.btn.tap:active{background:#E0AE17}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1;min-width:0}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:13px 14px;margin:8px 0;width:100%;color:var(--ink);text-align:left;font-size:17px;cursor:pointer;min-height:56px}
+.item .t{flex:1;min-width:0}.item b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item small{color:var(--mut);font-size:14px}
+.pill{font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap}.pill.ok{background:var(--okbg);color:var(--okink)}.pill.no{background:var(--badbg);color:var(--badink)}.pill.empty{background:var(--warnbg);color:var(--warnink)}
 label.f{display:block;margin:12px 0 4px;font-weight:600;font-size:14px;color:var(--mut)}
-input,textarea,select{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:12px;font-size:16px;font-family:inherit}
-textarea{min-height:70px}
-input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);border-color:transparent}
-.chk{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin:8px 0;cursor:pointer;width:100%;color:var(--ink);text-align:left;font-size:16px}
-.chk .box{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-weight:900}
-.chk.on{border-color:var(--acc2)}.chk.on .box{background:var(--acc);border-color:var(--acc);color:#04231d}
-.disc{background:#2a2312;border:1px solid #5a4818;color:#f7e3b0;border-radius:14px;padding:12px 14px;font-size:14px}
-.disc b{color:#ffd87a}
-.foot{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 16px calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:11.5px;color:var(--dim);pointer-events:none}
-nav{display:flex;gap:6px;margin:10px 0}nav button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:12px;padding:10px 4px;font-size:13px;font-weight:700;cursor:pointer}nav button.on{color:var(--ink);border-color:var(--acc2)}
-.big{font-variant-numeric:tabular-nums;font-weight:900;letter-spacing:-2px;line-height:1}
-.ring{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:8px auto}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.cue{font-size:22px;font-weight:800;text-align:center;margin:6px 0}
-.cue small{display:block;font-size:14px;color:var(--mut);font-weight:600}
-.flash{animation:fl .35s}@keyframes fl{0%{background:#1f5b4f}100%{background:var(--bg)}}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d3640;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90vw}
-.toast.on{opacity:1}
-.seg{display:flex;gap:6px}.seg button{flex:1;padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}.seg button.on{background:var(--acc);color:#04231d;border-color:var(--acc)}
-.seg.mode button{padding:12px 4px;font-size:16px;line-height:1.25}.seg.mode small{font-weight:600;font-size:12px;opacity:.8}
-.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}.kv:last-child{border:0}.kv span{color:var(--mut)}
-.stopbig{background:#3d1714;border:2px solid var(--bad);color:#ffd2cc;border-radius:16px;padding:18px;font-weight:700;text-align:center;font-size:17px}
+input,textarea,select{width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:14px;color:var(--ink);padding:12px;font-size:18px;font-weight:600;min-height:50px}
+textarea{min-height:76px}input::placeholder{color:var(--dim);font-weight:400}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.chk{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;cursor:pointer;width:100%;color:var(--ink);text-align:left;font-size:16px}
+.chk .box{flex:none;width:28px;height:28px;border-radius:9px;border:2px solid var(--ink);display:grid;place-items:center;font-weight:900}.chk.on .box{background:var(--acc);color:var(--onacc)}
+.disc{background:var(--warnbg);color:var(--warnink);border-radius:16px;padding:12px 14px;font-size:14.5px;margin:10px 0}
+.stopbig{background:var(--badbg);border:2px solid #C62828;color:var(--badink);border-radius:18px;padding:16px;font-weight:700;text-align:center;font-size:17px;margin:10px 0}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:5}.nav div{max-width:540px;margin:0 auto;display:flex;gap:6px}
+.nav button{flex:1;border:0;background:transparent;color:var(--mut);border-radius:14px;min-height:50px;font-size:15px;font-weight:700;cursor:pointer}.nav button.on{background:var(--acc);color:var(--onacc)}
+.big,.huge,.cdown{font-variant-numeric:tabular-nums;font-weight:800;line-height:1}.big{letter-spacing:-2px}.huge{font-size:72px;letter-spacing:-4px}
+.pt{display:block;width:100%;border:0;border-radius:22px;padding:14px 16px;margin:10px 0;color:#14213D;text-align:left;font-size:15px;cursor:pointer}
+.ptop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.bed{font-size:20px;font-weight:800}.el{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cdown{display:block;font-size:46px;letter-spacing:-2px;margin:6px 0 10px}.tube{display:block;height:14px;border-radius:9px;background:#fff;margin-bottom:8px;overflow:hidden}.tube i{display:block;height:100%;border-radius:9px}
+.empty{text-align:center;padding:4px 0 6px;overflow:hidden}.chrow{display:flex;align-items:center;gap:14px;margin:14px 0}
+.cue{font-size:23px;font-weight:800;text-align:center;margin:6px 0;line-height:1.25}.cue small{display:block;font-size:15px;color:var(--mut);font-weight:600}
+.flash{animation:fl .35s}@keyframes fl{0%{background:#F8A9C2}100%{background:var(--bg)}}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#14213D;color:#fff;padding:11px 16px;border-radius:14px;font-size:15px;opacity:0;transition:.25s;pointer-events:none;z-index:9;width:max-content;max-width:88vw}.toast.on{opacity:1}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:12px 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;min-height:50px}.seg button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}.kv:last-child{border:0}
+#sndbar{position:sticky;top:0;z-index:6;width:100%;border:0;background:#C62828;color:#fff;font-weight:700;font-size:15px;padding:12px 16px;cursor:pointer}
+#alert{position:fixed;inset:0;z-index:20;background:rgba(20,33,61,.72);overflow:auto;padding:24px 16px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.al{color:#14213D;border-radius:26px;padding:22px;text-align:center;max-width:520px;width:100%;margin:0 auto}.al .btn{background:#14213D;color:#fff}.albed{font-size:64px;font-weight:800;letter-spacing:-3px;line-height:1}
+@media (prefers-reduced-motion:reduce){.flash{animation:none}.toast{transition:none}}
 </style>
 </head>
 <body>
+<button id="sndbar" data-a="fixSnd" hidden>Pengingat suara mati. Ketuk untuk menyalakan.</button>
 <div class="wrap" id="app"></div>
-<div class="foot" id="foot">Versi simulasi. Instruksi dokter, SPO, dan apoteker selalu didahulukan.</div>
+
+<nav class="nav" id="nav"></nav>
+<div id="alert" role="alertdialog" aria-label="Pengingat infus" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
 (() => {
 'use strict';
-const VER = 'proto-5';
+const VER = 'titis-1';
 const KEY = 'tepatdetik.v1';
-const LIBV = 2, ACCV = 2;
+const LIBV = 2, ACCV = 3;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Angka ditolak bila rancu: '1.600' bisa berarti 1600 atau 1,6. Hanya digit dengan satu koma/titik desimal yang diterima.
@@ -142,7 +147,7 @@ function needVol() {
 const loNow = () => { const v = pos(V.vol), ml = V.rule && V.rule.ml; return ml && v ? Math.max(V.dose.lo, Math.ceil(v / ml * 60 - 1e-6) / 60) : V.dose.lo; };
 const syncDur = () => { V.dur = Math.max(V.want, loNow()); };
 function pickSed(o) {
-  V.sed = o; V.want = V.dose.hi;
+  V.sed = o; V.want = V.dose.lo;
   const n = o.stop ? null : needVol(); V.vol = o.stop ? '' : n ? cs(Math.round(n * 100) / 100) : V.rule.k === 'amp' ? '' : cs(V.dose.v);
   syncDur();
 }
@@ -160,6 +165,10 @@ const blank = () => ({id: uid(), name: '', dil: '', note: '', src: '', url: '', 
 const libOf = (n) => LIB.find((x) => x.name.toLowerCase() === String(n).trim().toLowerCase());
 const fromLib = (l, id) => Object.assign(blank(), JSON.parse(JSON.stringify(l)), {id: id || uid()});
 
+// lama infus minimal menurut label (menit). Obat lain diisi pengguna sesuai instruksi.
+const INFU = {'Seftriakson': 30, 'Meropenem': 15, 'Pantoprazol': 15, 'Sefotaksim': 20, 'Metilprednisolon': 30};
+const NOINF = ['Fenitoin', 'Midazolam', 'Diazepam'];
+const infOf = (d) => { const l = libOf(d.name); return l && INFU[l.name] || 0; };
 /* ---------- satuan drip ---------- */
 const FAM = {mg: ['mass', 1], mcg: ['mass', 0.001], unit: ['unit', 1], mEq: ['meq', 1], mmol: ['mmol', 1]};
 // satuan dosis: [label, keluarga, faktor ke dasar, per kg, per menit]
@@ -169,8 +178,9 @@ const perHour = (val, u, kg) => val * u[2] * (u[3] ? kg : 1) * (u[4] ? 60 : 1);
 // nama obat drip dan satuan awal. Tidak berisi dosis atau pengenceran.
 const DRIPS = [['Amiodaron', 'mg', 'mg/jam'], ['Dobutamin', 'mg', 'mcg/kg/menit'], ['Dopamin', 'mg', 'mcg/kg/menit'], ['Epinefrin', 'mg', 'mcg/kg/menit'], ['Fentanil', 'mcg', 'mcg/jam'], ['Furosemid', 'mg', 'mg/jam'], ['Heparin', 'unit', 'unit/jam'], ['Insulin reguler', 'unit', 'unit/jam'], ['Midazolam', 'mg', 'mg/jam'], ['Morfin', 'mg', 'mg/jam'], ['Nikardipin', 'mg', 'mg/jam'], ['Nitrogliserin', 'mg', 'mcg/menit'], ['Norepinefrin', 'mg', 'mcg/kg/menit'], ['Propofol', 'mg', 'mg/kg/jam']];
 
-let S = {accepted: 0, accV: 0, drugs: [], interval: 15, history: [], place: '', prep: {}, libv: 0};
+let S = {accepted: 0, accV: 0, drugs: [], interval: 15, history: [], place: '', prep: {}, libv: 0, inf: [], night: false, gtt: 20, tested: 0, run: null};
 try { const r = localStorage.getItem(KEY); if (r) S = Object.assign(S, JSON.parse(r)); } catch (e) {}
+if (!Array.isArray(S.inf)) S.inf = [];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 // Data lama (proto-3): isian pengguna tidak pernah ditimpa. Obat yang masih kosong diisi dari label.
@@ -189,7 +199,7 @@ if (S.libv !== LIBV) {
   S.seeded = 1; S.libv = LIBV; save();
 }
 
-let V = {mode: S.mode || 'bolus', screen: S.accepted && S.accV === ACCV ? 'home' : 'disc', q: '', edit: null, run: null, tab: 'obat', confirmDel: null, dose: null, vol: '', dur: null, other: '', drip: {}};
+let V = {screen: S.accepted && S.accV === ACCV ? 'home' : 'disc', q: '', edit: null, run: null, tab: 'pasien', confirmDel: null, dose: null, vol: '', dur: null, other: '', drip: {}};
 const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); };
 const okDose = (x) => !x.x && pos(x.lo) && pos(x.hi) && x.hi >= x.lo;
 const ready = (d) => !d.noBolus && (d.doses.some(okDose) || !!pos(d.min));
@@ -204,30 +214,29 @@ const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch
 let WL = null;
 const wake = async (on) => { try { if (on && 'wakeLock' in navigator) WL = await navigator.wakeLock.request('screen'); else if (!on && WL) { await WL.release(); WL = null; } } catch (e) {} };
 
+const LOGO = `<svg class="logo" viewBox="0 0 150 62" role="img" aria-label="titis"><g fill="currentColor"><path d="M10 14h11v11h10v9H21v13q0 5 5 5h5v9h-8q-13 0-13-13V34H2v-9h8zM40 25h11v36H40zM68 14h11v11h10v9H79v13q0 5 5 5h5v9h-8q-13 0-13-13V34h-8v-9h8zM98 25h11v36H98zM146 35q-4-2-10-2-7 0-7 3 0 2 7 3 13 2 13 11 0 12-16 12-9 0-14-3v-10q6 4 13 4 6 0 6-3 0-2-7-3-13-2-13-11 0-12 17-12 7 0 11 2z"/></g><path d="M45.5 0Q52 9 52 13.5a6.5 6.5 0 0 1-13 0Q39 9 45.5 0Z" fill="#F06292"/><path d="M103.500 0Q110 9 110 13.500a6.500 6.500 0 0 1-13 0Q97 9 103.500 0Z" fill="#2F7DE1"/></svg>`;
 /* ---------- layar ---------- */
 const SIM = '<div class="disc" style="padding:9px 12px;margin:8px 0"><b>VERSI SIMULASI.</b> Data obat belum ditelaah apoteker. Jangan dipakai untuk pasien.</div>';
-const DISC_TEXT = '<p><b>TepatDetik adalah pengatur waktu suntik bolus IV dan penghitung laju drip kontinyu (syringe pump).</b></p>' +
+const DISC_TEXT = '<p><b>Titis membantu perawat memberi obat IV dan infus dengan laju yang tepat, lalu mengingatkan sebelum habis.</b></p>' +
   '<p>• Ini <b>versi simulasi</b>. Data obat dirangkum dari label resmi luar negeri dan <b>belum ditelaah apoteker</b>. Pakai untuk latihan dan memberi masukan, <b>bukan untuk pasien</b>.</p>' +
   '<p>• Data hanya untuk <b>dewasa</b>. Sediaan di Indonesia bisa berbeda. Cocokkan konsentrasi dan volume dengan ampul atau vial di tanganmu.</p>' +
   '<p>• Instruksi dokter, SPO, dan arahan apoteker di tempat dinasmu <b>selalu didahulukan</b>. Semua angka bisa kamu ubah mengikuti aturan itu.</p>' +
   '<p>• Aplikasi tidak menilai apakah obat atau dosisnya tepat untuk pasien. Bila ragu, <b>jangan suntik</b> dan tanyakan apoteker atau dokter.</p>' +
-  '<p>• Timer bisa terganggu bila layar terkunci atau aplikasi ditutup. Tetap pantau jam dan kondisi pasien.</p>' +
-  '<p>• Jangan memasukkan identitas pasien. Data tersimpan hanya di HP ini.</p>';
+  '<p>• Pengingat hanya <b>bantuan</b>. HP bisa mematikan suara karena telepon, hemat baterai, atau aplikasi ditutup. <b>Tetap cek infus langsung.</b></p><p>• Waktu habis adalah perkiraan. Tetesan bisa berubah saat pasien bergerak.</p>' +
+  '<p>• Tulis nomor bed saja, tanpa nama pasien. Nomor bed bukan pengganti cek identitas. Data tersimpan hanya di HP ini.</p>';
 
 function vDisc() {
-  return '<div style="text-align:center;margin:18px 0 6px"><img src="icon-192.png" alt="" style="width:72px;height:72px;border-radius:18px"><h1>TepatDetik</h1><p class="mut">Pilih obat, pilih dosis, mulai.</p></div>' +
+  return '<div style="text-align:center;margin:18px 0 6px"><div style="display:flex;justify-content:center;color:var(--ink)">' + LOGO.replace('class="logo"', 'width="190" height="79"') + '</div><p class="mut" style="font-size:18px">Tepat obatnya, tepat tetesnya</p></div>' +
     '<div class="disc">' + DISC_TEXT + '</div>' +
-    '<button class="chk' + (V.ack ? ' on' : '') + '" data-a="ack"><span class="box">' + (V.ack ? '✓' : '') + '</span><span>Saya paham ini versi simulasi dan tidak akan memakainya untuk pasien.</span></button>' +
+    '<button class="chk' + (V.ack ? ' on' : '') + '" data-a="agree"><span class="box">' + (V.ack ? '✓' : '') + '</span><span>Saya paham ini versi simulasi dan tidak akan memakainya untuk pasien.</span></button>' +
     '<button class="btn" data-a="accept"' + (V.ack ? '' : ' disabled') + '>Mulai</button>';
 }
 
 function vHome() {
-  const body = V.tab === 'riwayat' ? vHistory() : V.tab === 'bagikan' ? vShare() : V.mode === 'drip' ? vDrip() : vList();
-  return '<div class="top"><div class="brand"><img src="icon-192.png" alt="">TepatDetik</div><button class="btn ghost sm" data-a="about">Info</button></div>' + SIM +
-    (S.place ? '<p class="dim">Tabel obat: ' + esc(S.place) + '</p>' : '') +
-    '<div class="seg mode" style="margin:8px 0 4px"><button class="' + (V.mode === 'bolus' ? 'on' : '') + '" data-a="mode" data-v="bolus">Bolus IV<br><small>suntik, pakai timer</small></button><button class="' + (V.mode === 'drip' ? 'on' : '') + '" data-a="mode" data-v="drip">Drip kontinyu<br><small>syringe pump, mL/jam</small></button></div>' +
-    '<nav>' + [['obat', V.mode === 'drip' ? 'Hitung' : 'Obat'], ['riwayat', 'Riwayat'], ['bagikan', 'Bagikan']].map((t) => '<button class="' + (V.tab === t[0] ? 'on' : '') + '" data-a="tab" data-v="' + t[0] + '">' + t[1] + '</button>').join('') + '</nav>' + body;
+  const t = V.tab, body = t === 'obat' ? '<h1>Pilih obat</h1>' + vList() : t === 'pompa' ? '<h1>Laju syringe pump</h1>' + vDrip() : t === 'lain' ? '<h1>Lainnya</h1>' + vMore() : vWard();
+  return '<div class="top">' + LOGO + '<button class="btn ghost sm" data-a="night" aria-pressed="' + S.night + '">' + (S.night ? 'Siang' : 'Malam') + '</button></div>' + SIM + body;
 }
+const NAV = [['pasien', 'Pasien'], ['obat', 'Obat'], ['pompa', 'Pompa'], ['lain', 'Lainnya']];
 
 function vList() {
   const q = V.q.trim().toLowerCase();
@@ -239,7 +248,7 @@ function vList() {
 
 function vHistory() {
   if (!S.history.length) return '<div class="card mut">Belum ada riwayat. Bolus yang selesai dan drip yang dicatat tersimpan di sini, tanpa data pasien.</div>';
-  return S.history.slice().reverse().slice(0, 60).map((h) => '<div class="card" style="padding:12px 14px"><div class="row" style="justify-content:space-between"><b>' + esc(h.name) + '</b><span class="dim" style="flex:none">' + new Date(h.t).toLocaleString('id-ID', {day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'}) + '</span></div><div class="dim">' + (h.type === 'drip' ? 'Drip ' + esc(h.dose) + ' = ' + esc(h.rate) + ' (spuit ' + esc(h.conc) + ')' : 'Bolus ' + (h.dose ? esc(h.dose) + ' · ' : '') + fmtN(h.vol, 2) + ' mL · rencana ' + mmss(h.plan) + ' · aktual ' + mmss(h.act) + (h.stopped ? ' · dihentikan' : '')) + '</div></div>').join('') +
+  return S.history.slice().reverse().slice(0, 60).map((h) => '<div class="card" style="padding:12px 14px"><div class="row" style="justify-content:space-between"><b>' + esc(h.name) + '</b><span class="dim" style="flex:none">' + new Date(h.t).toLocaleString('id-ID', {day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'}) + '</span></div><div class="dim">' + (h.type === 'inf' ? (h.k === 'p' ? 'Pompa' : 'Infus') + ' bed ' + esc(h.bed) + ' · ' + fmtN(h.vol, 0) + ' mL · mulai ' + clock(h.start) : h.type === 'drip' ? 'Drip ' + esc(h.dose) + ' = ' + esc(h.rate) + ' (spuit ' + esc(h.conc) + ')' : 'Bolus ' + (h.dose ? esc(h.dose) + ' · ' : '') + fmtN(h.vol, 2) + ' mL · rencana ' + mmss(h.plan) + ' · aktual ' + mmss(h.act) + (h.stopped ? ' · dihentikan' : '')) + '</div></div>').join('') +
     '<button class="btn ghost" data-a="clearHist" style="margin-top:8px">' + (V.confirmDel === 'hist' ? 'Ketuk lagi untuk menghapus semua riwayat' : 'Hapus riwayat') + '</button>';
 }
 
@@ -263,7 +272,7 @@ function vPick() {
   if (!ready(d)) return head + '<div class="card"><b>Waktu suntik belum diisi.</b><p class="mut">Isi dari SPO tempat dinasmu.</p></div>' + edit;
   return head + '<p class="mut">Pilih dosis sesuai instruksi dokter</p>' +
     d.doses.map((x, i) => okDose(x) ? '<button class="item" data-a="dose" data-i="' + i + '" style="min-height:64px"><span class="t"><b style="font-size:20px">' + esc(x.l) + '</b><small>' + range(x) + '</small></span><span class="dim">›</span></button>'
-      : '<div class="item" style="cursor:default;opacity:.85"><span class="t"><b>' + esc(x.l) + '</b><small>' + esc(x.x || ND) + '</small></span></div>').join('') +
+      : '<div class="item" style="cursor:default;opacity:.85"><span class="t"><b>' + esc(x.l) + '</b><small>' + esc(infOf(d) ? 'Bukan bolus. Lewat infus, minimal ' + infOf(d) + ' menit.' : x.x || ND) + '</small></span>' + (infOf(d) ? '<button class="btn sm" data-a="infDose" data-i="' + i + '">Infus</button>' : '') + '</div>').join('') +
     (pos(d.min) ? '<button class="item" data-a="dose" data-i="m" style="min-height:64px"><span class="t"><b>Sesuai instruksi</b><small>minimal ' + fmtDur(d.min) + '</small></span><span class="dim">›</span></button>' : '') +
     (pos(d.rate) && pos(d.c) ? '<div class="card"><label class="f" for="other" style="margin-top:0">Dosis lain (mg)</label><div class="row"><input id="other" inputmode="decimal" placeholder="misal 200" value="' + esc(V.other) + '"><button class="btn sm" data-a="otherDose" style="flex:none">Pakai</button></div><p class="dim">Dihitung dari batas ' + fmtN(d.rate, 2) + ' mg/menit' + (d.cap ? ', sampai ' + fmtN(d.cap, 1) + ' mg' : '') + '.</p></div>' : d.doses.length ? '<p class="dim">Dosis lain tidak ada di tabel. Jangan memakai waktu dosis yang berbeda.</p>' : '') +
     (d.note ? '<div class="card" style="font-size:14px">⚠️ ' + esc(d.note) + '</div>' : '') + srcLine(d) + edit;
@@ -279,6 +288,7 @@ function planText() {
   const p = planOf(), c = volCheck();
   if (c.stop) return '<div class="stopbig" style="font-size:15px;padding:12px;margin:8px 0">' + esc(c.stop) + '</div>';
   if (!p.ok) return '<p class="dim" style="text-align:center">Isi volume di spuit, 0–100 mL (desimal pakai koma).</p>';
+  if (V.way === 'pompa') return (c.warn ? '<div class="disc">⚠️ ' + esc(c.warn) + '</div>' : '') + '<div class="card" style="text-align:center"><span class="mut">Atur syringe pump</span><div class="huge">' + fmtN(p.vol / V.dur * 60, 1) + '</div><b>mL/jam</b><p class="dim">Pastikan pompa dan ukuran spuitmu sanggup di laju ini.</p></div>';
   return (c.warn ? '<div class="disc" style="margin:8px 0">⚠️ ' + esc(c.warn) + '</div>' : '') + '<p style="text-align:center;font-size:18px;margin:6px 0"><b>Dorong ± ' + fmtN(p.step, 2) + ' mL tiap ' + p.iv + ' detik</b></p>';
 }
 function durText() { return 'Tidak bisa lebih cepat dari ' + (loNow() < 1 ? fmtDur(loNow()) : mmss(loNow() * 60)) + (V.rule.ml && loNow() > V.dose.lo ? ' (maksimal ' + V.rule.ml + ' mL/menit)' : '') + '.'; }
@@ -299,32 +309,34 @@ function sedCard() {
       : '<div style="display:grid;gap:8px;margin:10px 0">' + r.o.map((o, i) => '<button class="btn ' + (on(o) ? '' : 'ghost ') + 'sm" style="width:100%" data-a="sed" data-i="' + i + '">' + esc(o.t) + '</button>').join('') + '</div>') +
     (V.sedX ? '<label class="f" for="sedc">Konsentrasi di label ampul</label><div class="row"><input id="sedc" inputmode="decimal" placeholder="misal 4" value="' + esc(V.sedC) + '"><span style="flex:none">mg/mL</span><button class="btn sm" data-a="sedSet" style="flex:none">Hitung</button></div>' : '') +
     (V.sed && !V.sed.stop && howText() ? '<p style="margin:6px 0">' + esc(howText()) + '</p>' : '') +
-    (r.k === 'amp' ? '<button class="btn ghost sm" data-a="' + (V.sedX ? 'sedBack' : 'sedOther') + '">' + (V.sedX ? 'Kembali ke sediaan di tabel' : one ? 'Ampulku berbeda' : 'Lainnya') + '</button>' : one ? '<p class="dim">Kalau pelarutmu berbeda, ubah volume di bawah.</p>' : '') +
+    (r.k === 'amp' ? '<button class="btn ghost sm" data-a="' + (V.sedX ? 'sedBack' : 'sedOther') + '">' + (V.sedX ? 'Kembali ke sediaan di tabel' : one ? 'Ampulku berbeda' : 'Lainnya') + '</button>' : one && V.way !== 'infus' ? '<p class="dim">Kalau pelarutmu berbeda, ubah volume di bawah.</p>' : '') +
     (r.s ? '<p class="dim" style="margin-bottom:0">Rujukan sediaan: ' + esc(r.s) + '</p>' : '') + '</div>';
 }
 const sedName = (o) => V.rule.own && !V.sedX ? 'Larutan spuit ' + o.t : /^\d/.test(o.t) ? 'Ampul ' + o.t : o.t;
 const startText = () => { const r = V.rule; return r.k === 'amp' ? sedName(V.sed) + ' cocok, mulai' : r.k === 'vial' && r.o.length === 1 ? 'Vial dan pelarut cocok, mulai' : 'Sudah dicek, mulai'; };
+const wayOf = (d, x) => { const l = libOf(d.name), long = x.lo > 3, noinf = V.rule.nodil || (l && NOINF.includes(l.name)); return long || infOf(d) ? [noinf ? '' : 'infus', 'pompa', 'dorong'].filter(Boolean) : ['dorong']; };
+const WAY = {infus: 'Infus kecil', pompa: 'Syringe pump', dorong: 'Dorong tangan'};
 function vReady() {
   const d = cur(), x = V.dose; if (!d || !x) { V.screen = 'home'; return vHome(); }
-  const p = planOf(), head = back('toPick', 'Dosis') + '<div style="text-align:center"><p class="mut" style="margin:0">' + esc(d.name) + '</p><div class="big" style="font-size:44px;margin:4px 0 10px">' + esc(x.l) + '</div></div>' + sedCard();
+  const p = planOf(), head = back('toPick', 'Dosis') + '<div style="text-align:center"><p class="mut" style="margin:0">' + esc(d.name) + '</p><div class="big" style="font-size:44px;margin:4px 0 10px">' + esc(x.l) + '</div></div>' + (V.ways.length > 1 ? '<div class="seg">' + V.ways.map((w) => '<button class="' + (V.way === w ? 'on' : '') + '" data-a="way" data-v="' + w + '">' + WAY[w] + '</button>').join('') + '</div>' + (x.lo > 3 ? '<p class="dim">Minimal ' + range({lo: x.lo, hi: x.lo}) + '. Terlalu lama untuk didorong tangan, jadi infus atau pompa lebih masuk akal.</p>' : '') : '') + sedCard();
   if (!V.sed) return head + '<p class="dim" style="text-align:center">Volume dan timer muncul setelah sediaan dipilih.</p>';
   if (V.sed.stop) return head + '<div class="stopbig">⛔ ' + esc(V.sed.stop) + '</div>';
+  if (V.way === 'infus') return head + '<button class="btn" data-a="toDrip" style="margin-top:6px">Atur tetes infus</button>' + (d.note ? '<div class="card" style="font-size:15px">⚠️ ' + esc(d.note) + '</div>' : '') + srcLine(d);
   return head +
     '<div class="card"><div class="row"><div><label class="f" for="vol" style="margin-top:0">Volume di spuit</label><div class="row" style="gap:6px"><input id="vol" inputmode="decimal" value="' + esc(V.vol) + '" placeholder="mL" style="font-size:22px;font-weight:800;text-align:center"><span style="flex:none">mL</span></div></div>' +
-    '<div><label class="f" style="margin-top:0">Lama suntik</label><div class="row" style="gap:6px"><button class="btn ghost sm" data-a="dm" id="dmb" aria-label="Lebih singkat" style="flex:none"' + (V.dur <= loNow() + 1e-9 ? ' disabled' : '') + '>−</button><b id="durv" style="text-align:center;font-size:22px">' + mmss(V.dur * 60) + '</b><button class="btn ghost sm" data-a="dp" aria-label="Lebih lama" style="flex:none">+</button></div></div></div>' +
+    '<div><label class="f" style="margin-top:0">' + (V.way === 'pompa' ? 'Lama pemberian' : 'Lama suntik') + '</label><div class="row" style="gap:6px"><button class="btn ghost sm" data-a="dm" id="dmb" aria-label="Lebih singkat" style="flex:none"' + (V.dur <= loNow() + 1e-9 ? ' disabled' : '') + '>−</button><b id="durv" style="text-align:center;font-size:22px">' + mmss(V.dur * 60) + '</b><button class="btn ghost sm" data-a="dp" aria-label="Lebih lama" style="flex:none">+</button></div></div></div>' +
     '<p class="dim" style="margin-bottom:0" id="durt">' + durText() + '</p></div>' +
     '<div id="plan">' + planText() + '</div>' +
     (d.dil ? '<div class="card" style="font-size:15px"><b>Penyiapan.</b> ' + esc(d.dil) + '</div>' : '') +
     (d.note ? '<div class="card" style="font-size:15px">⚠️ ' + esc(d.note) + '</div>' : '') +
     '<div class="card" style="font-size:15px"><b>Cek ulang sebelum suntik</b><br>Identitas pasien · obat, dosis, dan rute · <b>konsentrasi di label</b> · obat jernih dan belum kedaluwarsa · akses IV lancar</div>' +
-    '<button class="btn" data-a="start"' + (p.ok ? '' : ' disabled') + '>' + esc(startText()) + '</button>' + srcLine(d);
+    (V.way === 'pompa' ? bedField((V.bed || '')) + '<div style="height:12px"></div>' : '') + '<button class="btn" data-a="' + (V.way === 'pompa' ? 'startPump' : 'start') + '" id="go"' + (p.ok ? '' : ' disabled') + '>' + esc(V.way === 'pompa' ? 'Pompa sudah jalan, mulai hitung' : startText()) + '</button>' + srcLine(d);
 }
 
 function vRun() {
   const R = V.run;
-  return '<div class="top"><b>' + esc(R.name) + ' ' + esc(R.dose) + '</b><span class="dim">' + fmtN(R.vol, 2) + ' mL · ' + mmss(R.T) + '</span></div>' +
-    '<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#1d323b" stroke-width="7"/><circle id="arc" cx="50" cy="50" r="45" fill="none" stroke="var(--acc)" stroke-width="7" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="282.7"/></svg>' +
-    '<div class="c"><div class="big" id="left" style="font-size:64px">' + mmss(R.T) + '</div><div class="dim" id="stepn">tanda 0/' + R.n + '</div></div></div>' +
+  return '<div class="top"><b style="font-size:19px">' + esc(R.name) + ' ' + esc(R.dose) + '</b><span class="dim">' + fmtN(R.vol, 2) + ' mL · ' + mmss(R.T) + '</span></div>' +
+    '<svg viewBox="0 0 300 250" width="100%" style="max-height:44vh" role="img" aria-label="Sisa obat di selang"><path d="M34 0V96Q34 150 88 150H212Q266 150 266 204V250" fill="none" stroke="#fff" stroke-width="30"/><path id="arc" d="M34 0V96Q34 150 88 150H212Q266 150 266 204V250" pathLength="100" fill="none" stroke="#F06292" stroke-width="20" stroke-dasharray="100 200" stroke-dashoffset="0"/><circle cx="34" cy="16" r="15" fill="#2E9E5B"/><circle cx="266" cy="224" r="15" fill="#F7C531"/><text id="left" x="166" y="92" text-anchor="middle" fill="currentColor" style="font:800 84px BG,sans-serif;letter-spacing:-4px;font-variant-numeric:tabular-nums">' + mmss(R.T) + '</text><text id="stepn" x="150" y="206" text-anchor="middle" fill="currentColor" style="font:600 16px BG,sans-serif">tanda 0/' + R.n + '</text></svg>' +
     '<div class="cue" id="cue">Siap</div>' +
     '<div class="row" style="margin-top:10px"><button class="btn ghost" data-a="pause" id="pauseBtn">Jeda</button><button class="btn bad" data-a="stop">Hentikan</button></div>' +
     '<p class="dim" style="text-align:center;margin-top:12px">Hentikan segera bila pasien mengeluh nyeri, sesak, berdebar, gatal, atau tampak tidak baik.</p>';
@@ -333,7 +345,7 @@ function vRun() {
 function vDone() {
   const R = V.run;
   return '<div style="text-align:center;margin-top:30px"><div style="font-size:56px">' + (R.stopped ? '⏹' : '✅') + '</div><h1>' + (R.stopped ? 'Dihentikan' : 'Selesai') + '</h1><p class="mut">' + esc(R.name) + ' ' + esc(R.dose) + ' · ' + fmtN(R.vol, 2) + ' mL · ' + mmss(R.act) + '</p></div>' +
-    (R.wait && !R.stopped ? '<div class="stopbig" id="waitbox">Tunggu <span id="waitleft">' + mmss(R.wait * 60) + '</span><br><span style="font-weight:500;font-size:15px">Nilai efek dan napas pasien sebelum dosis berikutnya.</span></div>' : '') +
+    (R.late ? '<div class="disc">Waktunya habis saat Titis tidak di layar. Pastikan obat memang sudah masuk semua.</div>' : '') + (R.wait && !R.stopped ? '<div class="stopbig" id="waitbox">Tunggu <span id="waitleft">' + mmss(R.wait * 60) + '</span><br><span style="font-weight:500;font-size:15px">Nilai efek dan napas pasien sebelum dosis berikutnya.</span></div>' : '') +
     (R.stopped ? '<div class="card">Catat waktu dan alasan penghentian di rekam medis, laporkan ke dokter bila ada reaksi, dan ikuti alur pelaporan insiden di tempat dinasmu bila perlu.</div>' : '<div class="card">Bilas jalur IV dengan kecepatan yang sama seperti obat, sesuai SPO tempat dinasmu. Pantau respons pasien.</div>') +
     '<button class="btn" data-a="home">Kembali ke daftar obat</button>';
 }
@@ -367,7 +379,7 @@ function dripCalc() {
   if (f.max) { const mu = duOf(f.maxu); if (!mu) r.warn.push('Pilih satuan batas dosis.'); else if (mu[3] && !pos(f.kg)) r.warn.push('Batas dosis per kg belum bisa dicek: pilih dosis per kg atau hapus batasnya.'); else if (ph > perHour(num(f.max), mu, kg) * 1.0001) r.warn.push('Melebihi batas dosis SPO (' + fmtN(num(f.max), 4) + ' ' + f.maxu + '). Konfirmasi ke dokter.'); }
   if (rate < 0.1) r.warn.push('Laju di bawah 0,1 mL/jam: di bawah ketelitian banyak syringe pump. Tanyakan pengenceran lain.');
   if (rate > 100) r.warn.push('Laju di atas 100 mL/jam tidak lazim untuk syringe pump. Cek ulang dosis, satuan, dan isi spuit.');
-  r.summary = (f.n || 'Obat') + ' drip ' + r.doseTxt + ' = ' + r.rateTxt + ' (spuit ' + r.concTxt + ') · simulasi TepatDetik ' + new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'});
+  r.summary = (f.n || 'Obat') + ' drip ' + r.doseTxt + ' = ' + r.rateTxt + ' (spuit ' + r.concTxt + ') · simulasi Titis ' + new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'});
   return r;
 }
 function dripOut() {
@@ -376,7 +388,7 @@ function dripOut() {
   return '<div class="card" style="text-align:center;border-color:var(--acc2)"><div class="dim">Laju syringe pump</div><div class="big" style="font-size:52px;margin:6px 0">' + esc(r.rateTxt.replace(' mL/jam', '')) + '<span style="font-size:22px;letter-spacing:0"> mL/jam</span></div><div class="dim">' + esc(r.doseTxt) + ' · ' + esc(r.concTxt) + '</div></div>' +
     r.warn.map((w) => '<div class="stopbig" style="font-size:15px;padding:12px;margin:8px 0">' + esc(w) + '</div>').join('') +
     '<div class="card" style="font-size:15px"><b>Cara hitung</b>' + r.steps.map((x) => '<div class="kv"><b style="font-weight:600">' + esc(x) + '</b></div>').join('') + '<p class="dim">Cek identitas pasien, satuan dosis, isi spuit, dan kompatibilitas jalur. Minta rekan menghitung ulang untuk obat high alert.</p></div>' +
-    '<div class="row"><button class="btn ghost" data-a="copyDrip">Salin</button><button class="btn" data-a="logDrip">Sudah dicek, catat</button></div>';
+    '<div class="row" style="align-items:end"><div>' + bedField((V.bed || '')) + '</div><button class="btn" data-a="pumpRun">Mulai dan ingatkan</button></div><p class="dim">Spuit ini habis dalam ' + (num(V.drip.v) / r.rate >= 1 ? fmtN(num(V.drip.v) / r.rate, 1) + ' jam' : fmtN(num(V.drip.v) / r.rate * 60, 0) + ' menit') + '.</p><div class="row"><button class="btn ghost" data-a="copyDrip">Salin</button><button class="btn ghost" data-a="logDrip">Catat saja</button></div>';
 }
 function vDrip() {
   if (!V.drip.u) V.drip = {n: '', dz: '', kg: '', a: '', v: '', u: 'mg', du: 'mg/jam', max: '', maxu: ''};
@@ -415,9 +427,9 @@ function readEdit() {
 }
 
 function vAbout() {
-  return back('home', 'Kembali') + '<h1>Tentang TepatDetik</h1>' +
-    '<p class="mut">Kesalahan yang sering terjadi saat memberi obat IV adalah salah kecepatan. TepatDetik menjaga irama dorongan bolus dan menghitung laju syringe pump.</p>' +
-    '<h2>Dari mana datanya</h2><div class="card" style="font-size:15px"><p>Waktu suntik dirangkum dari label resmi produsen dan regulator (AS, Inggris, Swedia). Tiap obat mencantumkan sumbernya.</p><p>Bila label memberi rentang, timer memakai batas yang <b>lebih lambat</b> dan bisa dipersingkat sampai batas cepatnya.</p><p>Volume dihitung dari konsentrasi yang kamu cocokkan dengan label ampul. Pilihan sediaan dirujuk ke dokumen Kemenkes (KFA, DOEN, KMK).</p></div>' +
+  return back('home', 'Kembali') + '<h1>Tentang Titis</h1>' +
+    '<p class="mut">Kesalahan yang sering terjadi saat memberi obat IV adalah salah kecepatan. Titis berarti tepat mengenai sasaran, dan juga titik air. Titis membantu memilih cara pemberian, mengatur laju, mencocokkan tetes, dan mengingatkan sebelum habis.</p>' +
+    '<h2>Dari mana datanya</h2><div class="card" style="font-size:15px"><p>Waktu suntik dirangkum dari label resmi produsen dan regulator (AS, Inggris, Swedia). Tiap obat mencantumkan sumbernya.</p><p>Bila label memberi rentang, timer memakai batas <b>paling cepat yang masih diizinkan</b>. Kamu bisa memperlambatnya, tidak bisa mempercepatnya.</p><p>Volume dihitung dari konsentrasi yang kamu cocokkan dengan label ampul. Pilihan sediaan dirujuk ke dokumen Kemenkes (KFA, DOEN, KMK).</p></div>' +
     '<label class="f">Tanda dorongan tiap</label><div class="seg">' + [10, 15, 20, 30].map((s) => '<button class="' + (S.interval === s ? 'on' : '') + '" data-a="int" data-v="' + s + '">' + s + ' dtk</button>').join('') + '</div><p class="dim">Suntikan sampai 1 menit memakai 5 detik. Untuk volume kecil jaraknya diperpanjang agar tiap dorongan minimal 0,1 mL.</p>' +
     '<h2>Disclaimer</h2><div class="disc">' + DISC_TEXT + '</div>' +
     '<p class="dim" style="margin-top:12px">Versi ' + VER + ' · data 22 Des 2026 · berjalan tanpa internet setelah dibuka sekali.</p>';
@@ -434,7 +446,7 @@ function startRun(d) {
   const cd = setInterval(() => {
     const R = V.run; if (R !== me) { clearInterval(cd); return; }
     R.cd--; if (R.cd > 0) { $('cue').textContent = 'Mulai dalam ' + R.cd; beep(660, 90); buzz(60); }
-    else { clearInterval(cd); R.t0 = Date.now(); beep(990, 160); buzz(150); tick(); TK = setInterval(tick, 200); }
+    else { clearInterval(cd); R.t0 = Date.now(); S.run = R; save(); beep(990, 160); buzz(150); tick(); TK = setInterval(tick, 200); }
   }, 1000);
   $('cue').textContent = 'Mulai dalam 3';
 }
@@ -444,7 +456,7 @@ function tick() {
   const e = elapsed(R) / 1000, left = R.T - e;
   const k = Math.min(R.n, Math.floor(e / R.iv) + 1);
   if ($('left')) $('left').textContent = mmss(left);
-  if ($('arc')) $('arc').setAttribute('stroke-dashoffset', String(282.7 * Math.max(0, 1 - e / R.T)));
+  if ($('arc')) $('arc').setAttribute('stroke-dashoffset', String(-100 * Math.min(1, Math.max(0, e / R.T))));
   if ($('stepn')) $('stepn').textContent = 'tanda ' + k + '/' + R.n;
   if (k !== R.lastStep && left > 0.3) {
     R.lastStep = k;
@@ -456,7 +468,7 @@ function tick() {
 }
 function finish(stopped) {
   const R = V.run; clearInterval(TK); TK = null; wake(false);
-  R.act = Math.max(0, elapsed(R) / 1000); R.stopped = stopped;
+  R.late = !stopped && elapsed(R) / 1000 - R.T > 5; R.act = R.late ? R.T : Math.max(0, elapsed(R) / 1000); R.stopped = stopped; S.run = null;
   S.history.push({t: Date.now(), name: R.name, dose: R.dose, vol: R.vol, plan: R.T, act: R.act, stopped});
   if (S.history.length > 300) S.history = S.history.slice(-300);
   save();
@@ -467,11 +479,11 @@ function finish(stopped) {
 
 /* ---------- ekspor / impor ---------- */
 function exportTable() {
-  const data = {app: 'TepatDetik', format: 2, exported: new Date().toISOString(), place: S.place, drugs: S.drugs.map(({id, ...r}) => r), prep: S.prep};
+  const data = {app: 'Titis', format: 2, exported: new Date().toISOString(), place: S.place, drugs: S.drugs.map(({id, ...r}) => r), prep: S.prep};
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
   const name = 'tabel-obat-' + ((S.place || 'unit').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'unit') + '.json';
   const file = new File([blob], name, {type: 'application/json'});
-  if (navigator.canShare && navigator.canShare({files: [file]})) { navigator.share({files: [file], title: 'Tabel obat TepatDetik', text: 'Tabel obat untuk TepatDetik (versi simulasi)' + (S.place ? ', ' + S.place : '') + '. Impor lewat menu Bagikan.'}).catch(() => {}); return; }
+  if (navigator.canShare && navigator.canShare({files: [file]})) { navigator.share({files: [file], title: 'Tabel obat Titis', text: 'Tabel obat untuk Titis (versi simulasi)' + (S.place ? ', ' + S.place : '') + '. Impor lewat menu Bagikan.'}).catch(() => {}); return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast('File tabel diunduh');
 }
 function cleanDrug(x) {
@@ -487,7 +499,7 @@ function importTable(file) {
   fr.onload = () => {
     try {
       const j = JSON.parse(fr.result);
-      if (j.app !== 'TepatDetik' || !Array.isArray(j.drugs)) throw new Error('bukan file TepatDetik');
+      if (!['Titis', 'TepatDetik'].includes(j.app) || !Array.isArray(j.drugs)) throw new Error('bukan file Titis');
       const src = j.drugs.filter((x) => x && typeof x.name === 'string' && x.name.trim()).slice(0, 300).map((x) => Object.assign({}, x, {id: uid()}));
       if (!src.length) throw new Error('kosong');
       const drugs = upgrade(src.map((x) => Array.isArray(x.doses) ? Object.assign(x, {own: true}) : x)).map((x) => Object.assign(cleanDrug(x), {id: x.id}));
@@ -499,25 +511,254 @@ function importTable(file) {
   fr.readAsText(file);
 }
 
+/* ========== infus dan pompa berjalan ==========
+   Semua hitungan memakai jam (waktu habis disimpan), bukan hitungan detik, jadi tetap benar setelah pindah aplikasi,
+   layar terkunci, atau halaman dimuat ulang. */
+const COL = [['#F8A9C2', '#C2185B'], ['#9CC6FA', '#1F5FB8'], ['#A5DDB9', '#1F7A44'], ['#FBE08A', '#8A6500'], ['#CDBBF5', '#5B3FB0'], ['#FFC59E', '#A8480A']];
+const MAXRUN = 6;
+const clock = (t) => new Date(t).toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'});
+const hms = (s) => { s = Math.max(0, Math.ceil(s - 1e-6)); const h = Math.floor(s / 3600); return h ? h + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') : mmss(s); };
+const kind = (i) => i.k === 'p' ? 'Pompa' : 'Infus';
+const mlLeft = (i, t = Date.now()) => i.paused ? i.pl : Math.min(i.vol, Math.max(0, (i.end - t) / 60000 * i.rate));
+// tahap pengingat: 1 = 10 menit lagi, 2 = 3 menit lagi, 3 = habis
+const dueAt = (i, s) => s === 3 ? i.end : s === 2 ? (i.dur > 5 ? i.end - 180000 : Infinity) : (i.dur > 15 ? i.end - 600000 : Infinity);
+const stage = (i, t = Date.now()) => i.paused ? 0 : t >= dueAt(i, 3) ? 3 : t >= dueAt(i, 2) ? 2 : t >= dueAt(i, 1) ? 1 : 0;
+const running = () => S.inf.filter((i) => !i.paused);
+
+function addRun(o) {
+  if (S.inf.length >= MAXRUN) { toast('Maksimal ' + MAXRUN + ' pasien sekaligus. Selesaikan salah satu dulu.'); return false; }
+  const used = S.inf.map((i) => i.col), col = COL.findIndex((c, n) => !used.includes(n)), now = Date.now();
+  S.inf.push(Object.assign({id: uid(), col: col < 0 ? 0 : col, start: now, end: now + o.dur * 60000, ack: 0, noted: 0, paused: false, pl: 0, floor: 0, f: 0}, o));
+  save(); askNotif(); AT.sync(); return true;
+}
+// ubah laju atau sisa volume; pengingat yang sudah lewat tidak diulang
+function reRun(i, left, rate) {
+  i.rate = rate; i.dur = Math.max(i.dur, left / rate); if (i.paused) i.pl = left; else i.end = Date.now() + left / rate * 60000;
+  const s = stage(i); i.ack = Math.min(i.ack, s); i.noted = Math.min(i.noted, s); save(); AT.sync();
+}
+function endRun(i) {
+  S.history.push({t: Date.now(), type: 'inf', k: i.k, name: i.name, bed: i.bed, vol: i.vol, start: i.start});
+  if (S.history.length > 300) S.history = S.history.slice(-300);
+  S.inf = S.inf.filter((x) => x.id !== i.id); save(); AT.sync(); closeNotif(i.id);
+}
+
+/* ---------- jalur suara latar ----------
+   Browser HP bisa membekukan JavaScript saat aplikasi di latar, tetapi pemutar media tetap jalan.
+   Jadi seluruh jadwal pengingat dijahit menjadi satu audio: hening, lalu suara tepat pada waktunya. */
+const FR = 36, HZN = 8 * 3600000;
+const AT = {
+  el: null, buf: null, idx: null, url: '', t0: 0, own: false, testAt: 0, testDone: false, tries: 0,
+  need() { return running().length > 0 || (this.testAt && Date.now() < this.testAt + 9000); },
+  ok() { return !this.need() || (!!this.el && !this.el.paused && !this.el.error); },
+  async load() { if (this.buf) return; const [a, b] = await Promise.all([fetch('voice.json').then((r) => r.json()), fetch('voice.bin').then((r) => r.arrayBuffer())]); this.idx = a; this.buf = new Uint8Array(b); this.min = new Blob([this.clip('sil')]); },
+  clip(k) { const [s, n] = this.idx[k]; return this.buf.subarray(s * 108, (s + n) * 108); },
+  key(i, s) { const l = 'abc'[s - 1]; if (S.night) return 'n' + l; const n = /^\d+$/.test(i.bed) ? +i.bed : 0; return i.k + (n >= 1 && n <= 20 ? n : 0) + l; },
+  events(now) {
+    const ev = [];
+    running().forEach((i) => {
+      const put = (s, t) => { if (t >= now - 500 && t < now + HZN) ev.push({t: Math.max(t, now), s, k: this.key(i, s)}); };
+      const a = dueAt(i, 1), b = dueAt(i, 2), c = dueAt(i, 3);
+      if (i.ack < 1 && a > now) put(1, a);
+      if (i.ack < 2 && isFinite(b)) { let t = Math.max(b, b < now ? now + 400 : b); for (; t < c - 12000; t += 45000) put(2, t); }
+      if (i.ack < 3) { const t = c < now ? now + 400 : c; for (let n = 0; n < 20; n++) put(3, t + n * 20000); }
+    });
+    if (this.testAt > now) ev.push({t: this.testAt, s: 9, k: 'tes'});
+    return ev.sort((x, y) => x.t - y.t || y.s - x.s);
+  },
+  parts(now) {
+    const out = [], mn = this.idx.sil[1]; let cur = 0;
+    const hush = (n) => { for (; n >= mn; n -= mn) { out.push(this.min); cur += mn; } if (n > 0) { out.push(this.buf.subarray(0, n * 108)); cur += n; } };
+    this.events(now).forEach((e) => { const f = Math.round((e.t - now) / FR); if (f > cur) hush(f - cur); const c = this.clip(e.k); out.push(c); cur += c.length / 108; });
+    hush(mn * 3); return out;
+  },
+  async sync() {
+    if (!this.need()) { if (this.el) { this.own = true; this.el.pause(); this.el.removeAttribute('src'); this.el.load(); } return this.bar(); }
+    try {
+      if (!this.el) { this.el = new Audio(); this.el.preload = 'auto'; this.el.setAttribute('playsinline', ''); this.el.addEventListener('playing', () => { this.t0 = Date.now() - this.el.currentTime * 1000; this.tries = 0; this.bar(); }); this.el.addEventListener('pause', () => { if (!this.own) this.bar(); }); this.el.addEventListener('ended', () => this.sync()); this.el.addEventListener('error', () => this.bar()); }
+      await this.load();
+      const u = URL.createObjectURL(new Blob(this.parts(Date.now()), {type: 'audio/mpeg'})), old = this.url; this.url = u; this.own = true; this.el.src = u; this.t0 = Date.now(); const p = this.el.play(); this.own = false; if (old) URL.revokeObjectURL(old);
+      this.media(); await p;
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    this.bar();
+  },
+  media() {
+    if (!('mediaSession' in navigator)) return;
+    const n = running().sort((a, b) => a.end - b.end)[0];
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({title: n ? kind(n) + ' bed ' + n.bed + ' habis ' + clock(n.end) : 'Tes suara', artist: 'Titis menjaga ' + running().length + ' pasien', artwork: [{src: 'icon-192.png', sizes: '192x192', type: 'image/png'}]});
+      // tombol jeda di notifikasi media diabaikan supaya pengingat tidak mati tanpa sengaja
+      ['pause', 'stop', 'play', 'seekbackward', 'seekforward', 'previoustrack', 'nexttrack'].forEach((a) => { try { navigator.mediaSession.setActionHandler(a, a === 'play' ? () => this.sync() : () => {}); } catch (e) {} });
+      navigator.mediaSession.playbackState = 'playing';
+    } catch (e) {}
+  },
+  // dipanggil tiap detik: hidupkan lagi bila diputus telepon atau aplikasi lain
+  watch() {
+    if (!this.need() || !this.el) return this.bar();
+    if (this.el.paused || this.el.error) { if (++this.tries % 4 === 1) this.sync(); }
+    else if (this.el.readyState > 2 && Math.abs((Date.now() - this.t0) / 1000 - this.el.currentTime) > 3) this.sync();
+    this.bar();
+  },
+  bar() { const b = $('sndbar'); if (!b) return; const bad = !this.ok(); b.hidden = !bad; if (bad) document.body.classList.add('bad'); else document.body.classList.remove('bad'); }
+};
+
+/* ---------- notifikasi (ikut muncul di jam tangan yang terpasang ke HP) ---------- */
+const askNotif = () => { try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {} };
+const regn = () => ('serviceWorker' in navigator ? navigator.serviceWorker.getRegistration() : Promise.resolve(null)).catch(() => null);
+function notif(i, s) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const title = kind(i) + ' bed ' + i.bed + (s === 3 ? ' sudah habis' : s === 2 ? ' hampir habis' : ' habis 10 menit lagi');
+  regn().then((r) => r && r.showNotification(title, {body: 'Perkiraan habis ' + clock(i.end) + '. Cek langsung ke pasien.', tag: 'titis-' + i.id, renotify: true, requireInteraction: s > 1, silent: false, vibrate: s > 1 ? [400, 150, 400, 150, 400] : [250], icon: 'icon-192.png', badge: 'icon-192.png'})).catch(() => {});
+}
+const closeNotif = (id) => regn().then((r) => r && r.getNotifications({tag: 'titis-' + id}).then((l) => l.forEach((n) => n.close()))).catch(() => {});
+
+/* ---------- detak tiap detik ---------- */
+function ward() {
+  const now = Date.now();
+  S.inf.forEach((i) => {
+    const s = stage(i, now);
+    if (s > i.noted) { i.noted = s; if (s > i.ack) { notif(i, s); buzz(s > 1 ? [400, 150, 400, 150, 400] : 250); if (s === 1) { i.ack = 1; toast(kind(i) + ' bed ' + i.bed + ': 10 menit lagi habis'); } } save(); }
+    else if (s > 1 && s > i.ack && Math.floor(now / 1000) % 10 === 0) buzz([400, 150, 400]);
+    const g = (k) => $(k + i.id); if (g('cd')) { g('cd').textContent = i.paused ? 'Klem ditutup' : s === 3 ? 'Habis' : hms((i.end - now) / 1000); g('ml').textContent = '± ' + fmtN(mlLeft(i, now), 0) + ' mL'; g('br').style.width = Math.round(mlLeft(i, now) / i.vol * 100) + '%'; g('st').textContent = stText(i, s); }
+  });
+  drawAlert(now); AT.watch();
+}
+const stText = (i, s) => i.paused ? 'hitungan berhenti' : s === 3 ? 'segera dicek' : s === 2 ? 'hampir habis' : 'habis ' + clock(i.end);
+let alKey = '';
+function drawAlert(now) {
+  const l = S.inf.filter((i) => { const s = stage(i, now); return s > 1 && s > i.ack; }).sort((a, b) => a.end - b.end), key = l.map((i) => i.id + stage(i, now)).join();
+  if (key === alKey) return; alKey = key; const el = $('alert'); el.hidden = !l.length;
+  el.innerHTML = l.map((i) => { const s = stage(i, now); return '<div class="al" style="background:' + COL[i.col][0] + '"><div class="albed">Bed ' + esc(i.bed) + '</div><p style="font-size:24px;font-weight:800">' + kind(i) + (s === 3 ? ' sudah habis' : ' hampir habis') + '</p><p>' + esc(i.name) + '</p><button class="btn" data-a="ack" data-id="' + i.id + '" style="margin-top:14px">Saya ke sana</button></div>'; }).join('');
+}
+
+/* ---------- metronom tetes ---------- */
+const MT = {on: false, snd: false, r: 0, t0: 0, k: 0};
+const mnow = () => AC && AC.state === 'running' ? AC.currentTime : performance.now() / 1000;
+function drip1(t) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(1150, t); o.frequency.exponentialRampToValueAtTime(520, t + 0.07); g.gain.setValueAtTime(0.4, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + 0.12); }
+function mtSet(r) { if (Math.abs(r - MT.r) < 1e-9) return; MT.r = r; MT.t0 = mnow() + 0.1; MT.k = 0; }
+function mtFrame() {
+  if (!MT.on || !$('dr')) { MT.on = false; return; }
+  if (MT.r > 0 && MT.r <= 400) {
+    const P = 60 / MT.r, e = mnow() - MT.t0, live = AC && AC.state === 'running';
+    while (MT.t0 + (MT.k + 1) * P < mnow() + 0.12) { MT.k++; const t = MT.t0 + MT.k * P; if (MT.snd && live && t >= AC.currentTime) drip1(t); }
+    const p = ((e % P) + P) % P, fall = Math.min(0.32, P * 0.5), g = P - fall; let y = 50, z;
+    if (p < g) z = 0.35 + 0.65 * p / g; else { const q = (p - g) / fall; y = 50 + 74 * q * q; z = 1; }
+    $('dr').setAttribute('transform', 'translate(65 ' + y.toFixed(1) + ') scale(' + z.toFixed(2) + ')');
+    const h = Math.min(1, p / 0.3); $('rp').setAttribute('rx', 4 + 26 * h); $('rp').setAttribute('ry', 2 + 3 * h); $('rp').setAttribute('opacity', e > P ? 1 - h : 0);
+  }
+  requestAnimationFrame(mtFrame);
+}
+const chamber = (c) => '<svg viewBox="0 0 130 206" width="118" height="188" role="img" aria-label="Tabung tetes infus" style="flex:none"><rect x="52" y="4" width="26" height="26" rx="6" fill="' + c + '"/><rect x="22" y="28" width="86" height="150" rx="22" fill="#fff" stroke="#14213D" stroke-width="3"/><path d="M24 130H106V156Q106 176 86 176H44Q24 176 24 156Z" fill="#F06292"/><ellipse id="rp" cx="65" cy="130" rx="4" ry="2" fill="#fff" opacity="0"/><rect x="60" y="28" width="10" height="12" fill="#14213D"/><path id="dr" d="M0 -11Q8 1 8 6A8 8 0 0 1 -8 6Q-8 1 0 -11Z" fill="#F06292" transform="translate(65 50) scale(.5)"/><rect x="58" y="178" width="14" height="26" fill="' + c + '"/></svg>';
+const mtBtns = () => '<div class="row"><button class="btn ghost" data-a="mt" id="mtb">' + (MT.on ? 'Berhenti' : 'Lihat irama') + '</button><button class="btn ghost" data-a="mts" id="mtsb" aria-pressed="' + MT.snd + '">Bunyi: ' + (MT.snd ? 'nyala' : 'mati') + '</button></div>' +
+  '<button class="btn tap" data-a="tap">Ketuk tiap tetes sungguhan jatuh</button><div id="tapo" aria-live="polite">' + tapText() + '</div>';
+const TP = {l: [], r: 0};
+function tapNow() { const t = performance.now() / 1000, P = MT.r > 0 ? 60 / MT.r : 2; if (TP.l.length && t - TP.l[TP.l.length - 1] > Math.max(5, 3 * P)) TP.l = []; TP.l.push(t); if (TP.l.length > 11) TP.l.shift(); TP.r = TP.l.length >= 5 ? 60 * (TP.l.length - 1) / (t - TP.l[0]) : 0; }
+function tapText() {
+  if (!TP.r) return '<p class="dim">' + (TP.l.length ? 'Ketukan ' + TP.l.length + ' dari 5. Lanjutkan mengikuti tetes.' : 'Ketuk minimal 5 kali. Titis menghitung tetesan sebenarnya.') + '</p>';
+  const d = (TP.r - MT.r) / MT.r, n = Math.round(TP.r);
+  return '<p><b>Terukur ' + n + ' tetes/menit.</b> ' + (Math.abs(d) <= 0.1 ? 'Sudah sesuai target.' : d > 0 ? 'Terlalu cepat, perlambat klem.' : 'Terlalu lambat, percepat klem.') + '</p>' + (V.screen === 'inf' || Math.abs(d) > 0.02 ? '<button class="btn ghost sm" data-a="useTap">Pakai ' + n + ' tetes/menit untuk hitungan</button>' : '');
+}
+
+/* ---------- layar pasien ---------- */
+function vWard() {
+  const l = S.inf.slice().sort((a, b) => a.end - b.end), now = Date.now();
+  return (l.length ? l.map((i) => { const s = stage(i, now); return '<button class="pt" data-a="openInf" data-id="' + i.id + '" style="background:' + COL[i.col][0] + '"><span class="ptop"><b class="bed">Bed ' + esc(i.bed) + '</b><span id="st' + i.id + '">' + stText(i, s) + '</span></span><span class="cdown" id="cd' + i.id + '">' + (i.paused ? 'Klem ditutup' : s === 3 ? 'Habis' : hms((i.end - now) / 1000)) + '</span><span class="tube"><i id="br' + i.id + '" style="width:' + Math.round(mlLeft(i, now) / i.vol * 100) + '%;background:' + COL[i.col][1] + '"></i></span><span class="ptop"><span class="el">' + esc(i.name) + '</span><span id="ml' + i.id + '">± ' + fmtN(mlLeft(i, now), 0) + ' mL</span></span></button>'; }).join('') + '<p class="dim">Boleh pindah aplikasi. Jangan menggeser Titis keluar dari daftar aplikasi terakhir. Hitungan ini perkiraan, tetap cek infus langsung.</p>'
+    : '<div class="empty"><svg viewBox="0 0 300 150" width="100%" style="max-width:300px" aria-hidden="true"><path d="M40 0V46Q40 78 72 78H228Q260 78 260 110V150" fill="none" stroke="#fff" stroke-width="22"/><path d="M40 0V46Q40 78 72 78H150" fill="none" stroke="#F06292" stroke-width="14" stroke-linecap="round"/><circle cx="40" cy="20" r="11" fill="#2E9E5B"/><circle cx="205" cy="78" r="11" fill="#2F7DE1"/><circle cx="260" cy="124" r="11" fill="#F7C531"/></svg><h1>Belum ada infus berjalan</h1><p class="mut">Pasang sampai ' + MAXRUN + ' pasien. Titis bersuara sebelum infusnya habis.</p></div>') +
+    '<button class="btn" data-a="newDrip" style="margin-top:12px">Infus baru</button><button class="btn ghost" data-a="tab" data-v="obat" style="margin-top:10px">Suntik atau pilih obat</button>' +
+    (S.tested ? '' : '<button class="btn ghost" data-a="goTest" style="margin-top:10px">Tes suara di HP ini dulu</button>');
+}
+
+/* ---------- atur tetes ---------- */
+function openDrip(o) { V.dr = Object.assign({bed: '', name: '', floor: 0, vol: '100', mode: 'time', min: '', tpm: '', note: '', from: ''}, o); TP.l = []; TP.r = 0; MT.on = false; MT.r = 0; V.screen = 'drip'; }
+function dripPlan() {
+  const q = V.dr, f = S.gtt, vol = pos(q.vol), r = {ok: false};
+  if (!vol || vol > 3000) { r.msg = q.vol ? 'Volume harus angka 1–3000 mL.' : 'Isi volume kantong.'; return r; }
+  if (q.mode === 'time') { const m = pos(q.min); if (!m || m > 1440) { r.msg = q.min ? 'Lama infus harus 1–1440 menit.' : 'Isi lama infus sesuai instruksi.'; return r; } r.min = m; r.tpm = vol * f / m; }
+  else { const t = pos(q.tpm); if (!t || t > 400) { r.msg = q.tpm ? 'Tetes per menit harus 1–400.' : 'Isi tetes per menit.'; return r; } r.tpm = t; r.min = vol * f / t; }
+  r.vol = vol; r.rate = vol / r.min; r.calc = true;
+  if (q.floor && r.min < q.floor * 0.995) { r.stop = 'Terlalu cepat. ' + q.name + ' minimal ' + fmtN(q.floor, 1) + ' menit.'; return r; }
+  if (r.min > 1440) { r.stop = 'Lebih dari 24 jam. Cek ulang angkanya.'; return r; }
+  r.ok = true; return r;
+}
+function dripBody() {
+  const r = dripPlan(); if (!r.calc) { MT.r = 0; return '<div class="card mut" style="text-align:center">' + esc(r.msg) + '</div>'; }
+  mtSet(r.tpm);
+  return '<div class="chrow">' + chamber('#2F7DE1') + '<div><div class="huge">' + fmtN(r.tpm, r.tpm < 10 ? 1 : 0) + '</div><b>tetes/menit</b><p class="mut" style="margin-top:8px">1 tetes tiap ' + fmtN(60 / r.tpm, 1) + ' detik<br>Habis dalam ' + (r.min >= 60 ? Math.floor(Math.round(r.min) / 60) + ' jam ' + (Math.round(r.min) % 60 ? Math.round(r.min) % 60 + ' menit' : '') : fmtN(r.min, 0) + ' menit') + '<br>Infusion pump: ' + fmtN(r.rate * 60, 1) + ' mL/jam</p></div></div>' +
+    (r.stop ? '<div class="stopbig">' + esc(r.stop) + '</div>' : r.tpm > 100 ? '<div class="disc">Lebih dari 100 tetes/menit sulit dihitung dengan mata. Pakai infusion pump bila ada.</div>' : '') + mtBtns();
+}
+const bedField = (v) => '<label class="f" for="bed">Nomor bed</label><input id="bed" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="misal 3" value="' + esc(v) + '">';
+function vDripSet() {
+  const q = V.dr, t = q.mode === 'time';
+  return back(q.from === 'ready' ? 'toReady' : 'home', 'Kembali') + '<h1>' + (q.name ? esc(q.name) : 'Infus baru') + '</h1>' +
+    (q.floor ? '<p class="mut">Lewat infus, minimal ' + fmtN(q.floor, 1) + ' menit. Campur obat ke kantong sesuai SPO.</p><div class="disc">Mengganti bolus menjadi infus harus sesuai instruksi dokter atau SPO.</div>' : '') + (q.note ? '<div class="card" style="font-size:15px">⚠️ ' + esc(q.note) + '</div>' : '') +
+    '<div class="row"><div>' + bedField(q.bed) + '</div><div><label class="f" for="dvol">Volume (mL)</label><input id="dvol" inputmode="decimal" value="' + esc(q.vol) + '"></div></div>' +
+    '<div class="seg" style="margin-top:14px"><button class="' + (t ? 'on' : '') + '" data-a="dmode" data-v="time">Atur waktu habis</button><button class="' + (t ? '' : 'on') + '" data-a="dmode" data-v="drop">Atur tetes</button></div>' +
+    '<div class="row"><div><label class="f" for="dval">' + (t ? 'Habis dalam (menit)' : 'Tetes per menit') + '</label><input id="dval" inputmode="decimal" placeholder="' + (t ? 'misal 60' : 'misal 20') + '" value="' + esc(t ? q.min : q.tpm) + '"></div><div><label class="f" for="gtt">Set (tetes/mL)</label><select id="gtt">' + [[20, 'Makro 20'], [15, 'Makro 15'], [60, 'Mikro 60']].map((g) => '<option value="' + g[0] + '"' + (S.gtt === g[0] ? ' selected' : '') + '>' + g[1] + '</option>').join('') + '</select></div></div>' +
+    '<div id="drb">' + dripBody() + '</div><button class="btn" data-a="startDrip" style="margin-top:16px">Tetes sudah pas, mulai hitung</button><p class="dim">Tekan saat infus sudah menetes dengan kecepatan yang benar.</p>';
+}
+function vInf() {
+  const i = S.inf.find((x) => x.id === V.infId); if (!i) { V.screen = 'home'; return vHome(); }
+  const s = stage(i); if (i.k === 'i') mtSet(i.rate * i.f);
+  const fast = i.floor && i.rate * i.floor > i.vol * 1.02;
+  return back('home', 'Pasien') + '<div class="pt" style="background:' + COL[i.col][0] + '"><span class="ptop"><b class="bed">Bed ' + esc(i.bed) + '</b><span id="st' + i.id + '">' + stText(i, s) + '</span></span><span class="cdown" id="cd' + i.id + '"></span><span class="tube"><i id="br' + i.id + '" style="background:' + COL[i.col][1] + '"></i></span><span class="ptop"><span>' + esc(i.name) + '</span><span id="ml' + i.id + '"></span></span></div>' +
+    (fast ? '<div class="stopbig">Laju ini terlalu cepat. ' + esc(i.name) + ' minimal ' + fmtN(i.floor, 1) + ' menit. Perlambat klem.</div>' : '') +
+    '<div class="row" style="margin-top:12px"><button class="btn ghost" data-a="hold">' + (i.paused ? (i.k === 'p' ? 'Jalankan lagi' : 'Klem dibuka lagi') : i.k === 'p' ? 'Pompa dijeda' : 'Klem ditutup') + '</button><button class="btn" data-a="endInf">' + (V.confirmDel === i.id ? 'Ketuk lagi: selesai' : 'Selesai') + '</button></div>' +
+    '<h2>Sisa sebenarnya</h2><div class="card"><label class="f" for="rem" style="margin-top:0">Lihat ' + (i.k === 'p' ? 'spuit' : 'kantong') + ', sisa berapa mL?</label><div class="row"><input id="rem" inputmode="decimal" placeholder="misal 40" value=""><button class="btn sm" data-a="setRem" style="flex:none">Perbarui</button></div></div>' +
+    (i.k === 'i' ? '<h2>Cocokkan tetes</h2><div class="chrow">' + chamber(COL[i.col][1]) + '<div><div class="huge">' + fmtN(i.rate * i.f, 0) + '</div><b>tetes/menit</b></div></div>' + mtBtns() : '<p class="mut">Laju ' + fmtN(i.rate * 60, 1) + ' mL/jam</p>');
+}
+function vTest() {
+  const on = AT.testAt && Date.now() < AT.testAt + 9000;
+  return back('home', 'Kembali') + '<h1>Tes suara latar</h1><p>Tiap merek HP berbeda. Tes ini memastikan Titis tetap terdengar di HP-mu.</p><div class="card"><p><b>1.</b> Besarkan volume media.</p><p><b>2.</b> Tekan mulai, lalu pindah ke WA atau kunci layar.</p><p><b>3.</b> Tunggu 30 detik. Kamu harus mendengar "Tes berhasil".</p></div>' +
+    '<button class="btn" data-a="runTest">' + (on ? 'Ulangi tes' : 'Mulai tes 30 detik') + '</button>' +
+    (V.tested ? '<h2>Terdengar?</h2><div class="row"><button class="btn ghost" data-a="testNo">Tidak</button><button class="btn" data-a="testYes">Ya, terdengar</button></div>' : '') +
+    (V.testNo ? '<div class="disc" style="margin-top:12px"><p><b>Coba ini, lalu ulangi:</b></p><p>• Buka dari Chrome (Android) atau Safari (iPhone), lalu tambahkan ke layar utama.</p><p>• Matikan mode hemat baterai, dan izinkan browser berjalan di latar tanpa batasan.</p><p>• Pastikan volume media tidak nol dan tidak tersambung ke earphone.</p><p><b>Kalau tetap tidak terdengar, biarkan layar Titis menyala saat ada infus berjalan.</b></p></div>' : '');
+}
+function vMore() {
+  const it = (a, t, s) => '<button class="item" data-a="' + a + '"><span class="t"><b>' + t + '</b><small>' + s + '</small></span><span class="dim">›</span></button>';
+  return it('goTest', 'Tes suara latar', S.tested ? 'Terakhir berhasil ' + new Date(S.tested).toLocaleDateString('id-ID', {day: 'numeric', month: 'short'}) : 'Belum dites di HP ini') + it('night', 'Mode malam: ' + (S.night ? 'nyala' : 'mati'), 'Layar gelap, suara diganti nada pelan') + it('goHist', 'Riwayat', S.history.length + ' catatan, tanpa data pasien') + it('goShare', 'Bagikan tabel obat', 'Samakan tabel satu unit') + it('about', 'Tentang dan disclaimer', 'Sumber data dan batasan');
+}
+
 /* ---------- render & event ---------- */
+const SCR = {disc: vDisc, edit: vEdit, pick: vPick, ready: vReady, run: vRun, done: vDone, about: vAbout, drip: vDripSet, inf: vInf, test: vTest, hist: () => back('home', 'Kembali') + '<h1>Riwayat</h1>' + vHistory(), share: () => back('home', 'Kembali') + '<h1>Bagikan tabel</h1>' + vShare()};
 function render() {
-  const s = V.screen;
-  $('app').innerHTML = s === 'disc' ? vDisc() : s === 'edit' ? vEdit() : s === 'pick' ? vPick() : s === 'ready' ? vReady() : s === 'run' ? vRun() : s === 'done' ? vDone() : s === 'about' ? vAbout() : vHome();
-  $('foot').style.display = s === 'run' ? 'none' : '';
+  const s = V.screen; document.body.classList.toggle('night', !!S.night);
+  $('app').innerHTML = (SCR[s] || vHome)();
+  const n = $('nav'); n.hidden = s !== 'home'; n.innerHTML = '<div>' + NAV.map((t) => '<button class="' + (V.tab === t[0] ? 'on' : '') + '" data-a="tab" data-v="' + t[0] + '">' + t[1] + (t[0] === 'pasien' && S.inf.length ? ' ' + S.inf.length : '') + '</button>').join('') + '</div>';
+  if (s === 'home' || s === 'inf') ward();
 }
 function setDose(d, x) {
-  V.dose = x; V.rule = sedOf(d, x); V.sed = null; V.sedX = false; V.sedC = ''; V.vol = ''; V.want = V.dur = x.hi; V.screen = 'ready';
+  V.dose = x; V.rule = sedOf(d, x); V.sed = null; V.sedX = false; V.sedC = ''; V.vol = ''; V.want = V.dur = x.lo; V.bed = ''; V.ways = wayOf(d, x); V.way = V.ways.length > 1 && x.lo <= 3 ? 'dorong' : V.ways[0]; V.screen = 'ready';
   // satu sediaan: langsung dihitung dan dikonfirmasi lewat tombol mulai. Lebih dari satu: wajib dipilih.
   if (V.rule.o.length <= 1) pickSed(V.rule.o[0] || {t: ''});
 }
 const A = {
-  ack: () => { V.ack = !V.ack; return 'stay'; },
+  agree: () => { V.ack = !V.ack; return 'stay'; },
+  ack: (b) => { const i = S.inf.find((x) => x.id === b.id); if (i) { i.ack = Math.max(i.ack, stage(i)); save(); closeNotif(i.id); AT.sync(); drawAlert(Date.now()); if (V.run && TK) return 'keep'; V.infId = i.id; V.confirmDel = null; TP.l = []; TP.r = 0; MT.on = false; V.screen = 'inf'; } },
+  fixSnd: () => { AT.sync(); return 'keep'; },
+  night: () => { S.night = !S.night; save(); if (running().length) AT.sync(); return 'stay'; },
+  goHist: () => { V.screen = 'hist'; }, goShare: () => { V.screen = 'share'; }, goTest: () => { V.screen = 'test'; V.tested = false; V.testNo = false; },
+  runTest: () => { AT.testAt = Date.now() + 30000; V.tested = true; V.testNo = false; askNotif(); AT.sync(); toast('Mulai. Sekarang pindah aplikasi atau kunci layar.'); return 'stay'; },
+  testYes: () => { S.tested = Date.now(); save(); V.screen = 'home'; toast('Bagus. HP ini siap dipakai.'); }, testNo: () => { S.tested = 0; save(); V.testNo = true; return 'stay'; },
+  newDrip: () => { openDrip({}); },
+  toDrip: () => { const d = cur(), x = V.dose, m = d.own ? 0 : infOf(d); openDrip({name: d.name + ' ' + x.l, floor: Math.max(m, x.lo), min: m ? String(Math.max(m, x.lo)) : '', note: d.note, from: 'ready'}); },
+  infDose: (b) => { const d = cur(), x = d.doses[+b.i], m = infOf(d); openDrip({name: d.name + ' ' + x.l, floor: m, min: String(m), note: d.note}); },
+  toReady: () => { V.screen = 'ready'; }, way: (b) => { V.way = b.v; return 'stay'; },
+  dmode: (b) => { const q = V.dr, r = dripPlan(); if (r.calc) { q.min = cs(Math.round(r.min)); q.tpm = cs(Math.round(r.tpm)); } q.mode = b.v; return 'stay'; },
+  mt: () => { MT.on = !MT.on; $('mtb').textContent = MT.on ? 'Berhenti' : 'Lihat irama'; if (MT.on) { MT.t0 = mnow() + 0.1; MT.k = 0; mtFrame(); } return 'keep'; },
+  mts: () => { MT.snd = !MT.snd; $('mtsb').textContent = 'Bunyi: ' + (MT.snd ? 'nyala' : 'mati'); $('mtsb').setAttribute('aria-pressed', MT.snd); if (MT.snd && !MT.on) A.mt(); return 'keep'; },
+  tap: () => { tapNow(); $('tapo').innerHTML = tapText(); return 'keep'; },
+  useTap: () => { const n = Math.round(TP.r); TP.l = []; TP.r = 0; if (V.screen === 'inf') { const i = S.inf.find((x) => x.id === V.infId); reRun(i, mlLeft(i), n / i.f); toast('Waktu habis dihitung ulang'); } else { V.dr.mode = 'drop'; V.dr.tpm = String(n); } MT.on = false; return 'stay'; },
+  startDrip: () => { const q = V.dr, r = dripPlan(); if (!r.ok) { toast(r.stop || r.msg); return 'keep'; } if (!q.bed.trim()) { toast('Isi nomor bed dulu'); $('bed').focus(); return 'keep'; } if (!addRun({k: 'i', bed: q.bed.trim(), name: q.name || 'Infus ' + fmtN(r.vol, 0) + ' mL', vol: r.vol, rate: r.rate, dur: r.min, floor: q.floor, f: S.gtt})) return 'keep'; $('toast').classList.remove('on'); MT.on = false; V.tab = 'pasien'; V.screen = 'home'; },
+  startPump: () => { const d = cur(); syncDur(); const p = planOf(); if (!p.ok) return 'keep'; if (!(V.bed || '').trim()) { toast('Isi nomor bed dulu'); $('bed').focus(); return 'keep'; } if (!addRun({k: 'p', bed: (V.bed || '').trim(), name: d.name + ' ' + V.dose.l, vol: p.vol, rate: p.vol / V.dur, dur: V.dur, floor: V.dose.lo})) return 'keep'; V.tab = 'pasien'; V.screen = 'home'; },
+  pumpRun: () => { const r = dripCalc(); if (!r.ok) return 'keep'; if (!(V.bed || '').trim()) { toast('Isi nomor bed dulu'); $('bed').focus(); return 'keep'; } const v = num(V.drip.v), dur = v / r.rate * 60; if (dur > 2880) { toast('Lebih dari 48 jam. Cek ulang angkanya.'); return 'keep'; } keepPrep(); if (!addRun({k: 'p', bed: (V.bed || '').trim(), name: (V.drip.n || 'Drip') + ' ' + r.doseTxt.replace(/ \(.*/, ''), vol: v, rate: r.rate / 60, dur})) return 'keep'; V.bed = ''; V.tab = 'pasien'; },
+  openInf: (b) => { V.infId = b.id; V.confirmDel = null; TP.l = []; TP.r = 0; MT.on = false; V.screen = 'inf'; },
+  hold: () => { const i = S.inf.find((x) => x.id === V.infId); if (i.paused) { i.paused = false; i.end = Date.now() + i.pl / i.rate * 60000; } else { i.pl = mlLeft(i); i.paused = true; } const s = stage(i); i.ack = Math.min(i.ack, s); i.noted = Math.min(i.noted, s); save(); AT.sync(); return 'stay'; },
+  setRem: () => { const i = S.inf.find((x) => x.id === V.infId), n = num($('rem').value); if (!(n >= 0) || n > i.vol) { toast('Isi angka 0 sampai ' + fmtN(i.vol, 0) + ' mL'); return 'keep'; } reRun(i, n, i.rate); toast('Waktu habis dihitung ulang'); return 'stay'; },
+  endInf: () => { const i = S.inf.find((x) => x.id === V.infId); if (V.confirmDel !== i.id && stage(i) < 2) { V.confirmDel = i.id; return 'stay'; } V.confirmDel = null; endRun(i); V.screen = 'home'; toast('Bed ' + i.bed + ' selesai'); },
   accept: () => { if (!V.ack) return; S.accepted = Date.now(); S.accV = ACCV; save(); V.screen = 'home'; },
-  home: () => { V.screen = 'home'; V.confirmDel = null; },
+  home: () => { V.screen = 'home'; V.confirmDel = null; MT.on = false; },
   toPick: () => { V.screen = 'pick'; V.confirmDel = null; },
   about: () => { V.screen = 'about'; },
   tab: (d) => { V.tab = d.v; V.confirmDel = null; },
-  mode: (d) => { V.mode = d.v; S.mode = d.v; V.tab = 'obat'; save(); },
   pick: (d) => { V.pickId = d.id; V.other = ''; V.screen = 'pick'; },
   dose: (b) => { const d = cur(); if (!d || d.noBolus) return; if (b.i === 'm') { setDose(d, {l: 'Sesuai instruksi', v: null, lo: d.min, hi: d.min, x: ''}); return; } const x = d.doses[+b.i]; if (x && okDose(x)) setDose(d, x); },
   otherDose: () => { const d = cur(), m = pos(V.other); if (!m) { toast('Tulis dosis dalam mg. Ribuan tanpa titik (1000), desimal pakai koma.'); return 'keep'; } if (d.cap && m > d.cap) { toast('Di atas ' + fmtN(d.cap) + ' mg tidak ada di tabel. Tanyakan apoteker.'); return 'keep'; } const t = Math.ceil(m / d.rate * 60 - 1e-6) / 60; setDose(d, {l: fmtN(m, 2) + ' mg', v: null, lo: t, hi: t, x: ''}); },
@@ -556,7 +797,7 @@ const A = {
   resetLib: () => { const l = libOf(V.edit.name), i = S.drugs.findIndex((x) => x.id === V.edit.id); if (l && i >= 0) { S.drugs[i] = fromLib(l, V.edit.id); save(); toast('Dikembalikan ke data label'); } V.screen = 'pick'; },
   delDrug: () => { readEdit(); const id = V.edit.id; if (V.confirmDel !== id) { V.confirmDel = id; return 'stay'; } S.drugs = S.drugs.filter((x) => x.id !== id); save(); V.confirmDel = null; V.screen = 'home'; toast('Obat dihapus'); },
   int: (d) => { S.interval = parseInt(d.v, 10); save(); return 'stay'; },
-  pause: () => { const R = V.run; if (!R || R.cd > 0) return 'keep'; if (R.pauseAt) { R.paused += Date.now() - R.pauseAt; R.pauseAt = 0; R.lastStep = 0; $('pauseBtn').textContent = 'Jeda'; } else { R.pauseAt = Date.now(); $('pauseBtn').textContent = 'Lanjut'; $('cue').innerHTML = 'Dijeda<small>tahan dorongan</small>'; } return 'keep'; },
+  pause: () => { const R = V.run; if (!R || R.cd > 0) return 'keep'; if (R.pauseAt) { R.paused += Date.now() - R.pauseAt; R.pauseAt = 0; R.lastStep = 0; $('pauseBtn').textContent = 'Jeda'; save(); } else { R.pauseAt = Date.now(); $('pauseBtn').textContent = 'Lanjut'; $('cue').innerHTML = 'Dijeda<small>tahan dorongan</small>'; save(); } return 'keep'; },
   stop: () => { if (!V.run) return 'keep'; if (V.run.cd > 0) { V.run = null; V.screen = 'ready'; wake(false); return; } finish(true); return 'keep'; },
   copyDrip: () => { const r = dripCalc(); if (!r.ok) return 'keep'; keepPrep(); try { navigator.clipboard.writeText(r.summary).then(() => toast('Ringkasan disalin'), () => toast(r.summary)); } catch (e) { toast(r.summary); } return 'keep'; },
   logDrip: () => { const r = dripCalc(); if (!r.ok) return 'keep'; keepPrep(); S.history.push({t: Date.now(), type: 'drip', name: V.drip.n || 'Obat', dose: r.doseTxt, rate: r.rateTxt, conc: r.concTxt}); save(); toast('Tercatat di riwayat'); return 'keep'; },
@@ -574,23 +815,32 @@ document.addEventListener('input', (ev) => {
   const t = ev.target;
   if (t.id === 'q') { V.q = t.value; const y = window.scrollY; render(); const q = $('q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); window.scrollTo(0, y); }
   if (t.id === 'other') V.other = t.value;
+  if (t.id === 'bed') { if (V.screen === 'drip') V.dr.bed = t.value; else V.bed = t.value; }
+  if (t.id === 'dvol' || t.id === 'dval') { if (t.id === 'dvol') V.dr.vol = t.value.trim(); else V.dr[V.dr.mode === 'time' ? 'min' : 'tpm'] = t.value.trim(); TP.l = []; TP.r = 0; const was = MT.on; $('drb').innerHTML = dripBody(); if (was && $('dr') && !MT.on) { MT.on = true; mtFrame(); } }
   if (t.id === 'sedc') { V.sedC = t.value.trim(); if (V.sed) { V.sed = null; render(); const q = $('sedc'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
-  if (t.id === 'vol') { V.vol = t.value.trim(); syncDur(); $('durv').textContent = mmss(V.dur * 60); $('durt').textContent = durText(); $('dmb').disabled = V.dur <= loNow() + 1e-9; $('plan').innerHTML = planText(); document.querySelector('[data-a="start"]').disabled = !planOf().ok; }
+  if (t.id === 'vol') { V.vol = t.value.trim(); syncDur(); $('durv').textContent = mmss(V.dur * 60); $('durt').textContent = durText(); $('dmb').disabled = V.dur <= loNow() + 1e-9; $('plan').innerHTML = planText(); $('go').disabled = !planOf().ok; }
   if (t.id === 'place') { S.place = t.value.slice(0, 80); save(); }
   if (DF[t.id]) { V.drip[DF[t.id]] = t.value.trim(); $('dout').innerHTML = dripOut(); }
 });
 document.addEventListener('change', (ev) => {
   const t = ev.target;
   if (t.id === 'imp' && t.files[0]) importTable(t.files[0]);
+  if (t.id === 'gtt') { S.gtt = +t.value; save(); render(); }
   if (t.id === 'dn') { pickDrip(t.value); render(); }
   if (t.id === 'ddu') { V.drip.du = t.value; render(); }
   if (t.id === 'du') { V.drip.u = t.value; fixDu(); render(); }
   if (t.id === 'dmaxu') { V.drip.maxu = t.value; $('dout').innerHTML = dripOut(); }
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && V.run && TK) wake(true); });
-window.addEventListener('beforeunload', (e) => { if (V.run && TK) { e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (V.run && TK) { wake(true); tick(); } ward(); });
+window.addEventListener('pageshow', () => ward());
+window.addEventListener('focus', () => ward());
+window.addEventListener('beforeunload', (e) => { if ((V.run && TK) || running().length) { e.preventDefault(); e.returnValue = ''; } });
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-render();
+// lanjutkan suntikan yang terputus karena halaman ditutup HP
+if (S.run && S.run.t0 && V.screen === 'home') { V.run = S.run; V.screen = 'run'; V.run.lastStep = 0; render(); if (V.run.pauseAt) { $('pauseBtn').textContent = 'Lanjut'; $('cue').innerHTML = 'Dijeda<small>tahan dorongan</small>'; } TK = setInterval(tick, 200); tick(); } else render();
+AT.load().catch(() => {});
+setInterval(ward, 1000);
+if (location.hash === '#uji') window.TT = {S, V, AT, ward, stage, render, MT, A};
 })();
 </script>
 </body>
