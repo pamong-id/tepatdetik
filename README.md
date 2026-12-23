@@ -1,4 +1,4 @@
-# Titis (versi simulasi)
+# Titis by dput (versi simulasi)
 
 *Tepat tetesnya, tepat waktunya.* Alat bantu perawat untuk memantau tetesan infus: hitung tetes per menit, cocokkan dengan ketukan, pengingat cek tetesan berkala, dan suara sebelum infus habis. Laju obat IV dan syringe pump ada di menu Lainnya.
 

@@ -65,7 +65,7 @@ textarea{min-height:76px}input::placeholder{color:var(--dim);font-weight:400}
 <script>
 (() => {
 'use strict';
-const VER = 'titis-7';
+const VER = 'titis-8';
 const KEY = 'tepatdetik.v1';
 const LIBV = 3, ACCV = 3;
 const $ = (id) => document.getElementById(id);
@@ -229,7 +229,7 @@ const DISC_TEXT = '<p><b>Titis membantu perawat memberi obat IV dan infus dengan
   '<p>• Tulis nomor bed saja, tanpa nama pasien. Nomor bed bukan pengganti cek identitas. Data tersimpan hanya di HP ini.</p>';
 
 function vDisc() {
-  return '<div style="text-align:center;margin:18px 0 6px"><div style="display:flex;justify-content:center;color:var(--ink)">' + LOGO.replace('class="logo"', 'width="190" height="79"') + '</div><p class="mut" style="font-size:18px">Tepat tetesnya, tepat waktunya</p></div>' +
+  return '<div style="text-align:center;margin:18px 0 6px"><div style="display:flex;justify-content:center;color:var(--ink)">' + LOGO.replace('class="logo"', 'width="190" height="79"') + '</div><p class="dim" style="margin:0 0 8px;font-weight:600">by dput</p><p class="mut" style="font-size:18px">Tepat tetesnya, tepat waktunya</p></div>' +
     '<div class="disc">' + DISC_TEXT + '</div>' +
     '<button class="chk' + (V.ack ? ' on' : '') + '" data-a="agree"><span class="box">' + (V.ack ? '✓' : '') + '</span><span>Saya paham ini versi simulasi dan tidak akan memakainya untuk pasien.</span></button>' +
     '<button class="btn" data-a="accept"' + (V.ack ? '' : ' disabled') + '>Mulai</button>';
@@ -237,7 +237,7 @@ function vDisc() {
 
 function vHome() {
   const t = V.tab, body = t === 'obat' ? '<button class="btn ghost sm" data-a="tab" data-v="lain" style="margin-bottom:8px">← Lainnya</button><h1>Pilih obat</h1>' + vList() : t === 'pompa' ? '<button class="btn ghost sm" data-a="tab" data-v="lain" style="margin-bottom:8px">← Lainnya</button><h1>Laju syringe pump</h1>' + vDrip() : t === 'lain' ? '<h1>Lainnya</h1>' + vMore() : vWard();
-  return '<div class="top">' + LOGO + '<button class="btn ghost sm" data-a="night" aria-pressed="' + S.night + '">' + (S.night ? 'Siang' : 'Malam') + '</button></div>' + SIM + body;
+  return '<div class="top"><div>' + LOGO + '<small style="display:block;margin-top:-2px;font-size:12px;font-weight:600;color:var(--dim)">by dput</small></div><button class="btn ghost sm" data-a="night" aria-pressed="' + S.night + '">' + (S.night ? 'Siang' : 'Malam') + '</button></div>' + SIM + body;
 }
 const NAV = [['pasien', 'Infus'], ['lain', 'Lainnya']];
 
