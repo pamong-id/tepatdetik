@@ -65,7 +65,7 @@ textarea{min-height:76px}input::placeholder{color:var(--dim);font-weight:400}
 <script>
 (() => {
 'use strict';
-const VER = 'titis-6';
+const VER = 'titis-7';
 const KEY = 'tepatdetik.v1';
 const LIBV = 3, ACCV = 3;
 const $ = (id) => document.getElementById(id);
@@ -560,8 +560,8 @@ const AT = {
   el: null, buf: null, idx: null, url: '', t0: 0, own: false, testAt: 0, testDone: false, tries: 0,
   need() { return running().length > 0 || (this.testAt && Date.now() < this.testAt + 9000); },
   ok() { return !this.need() || (!!this.el && !this.el.paused && !this.el.error); },
-  async load() { if (this.buf) return; const [a, b] = await Promise.all([fetch('voice.json').then((r) => r.json()), fetch('voice.bin').then((r) => r.arrayBuffer())]); this.idx = a; this.buf = new Uint8Array(b); this.min = new Blob([this.clip('sil')]); },
-  clip(k) { const [s, n] = this.idx[k]; return this.buf.subarray(s * 108, (s + n) * 108); },
+  async load() { if (this.buf) return; const [a, b] = await Promise.all([fetch('voice7.json').then((r) => r.json()), fetch('voice7.bin').then((r) => r.arrayBuffer())]); this.idx = a; this.buf = new Uint8Array(b); this.min = new Blob([this.clip('sil')]); },
+  clip(k) { const [s, n] = this.idx[k] || this.idx['n' + (k.slice(-1) === 'd' ? 'a' : k.slice(-1))] || this.idx.nc; return this.buf.subarray(s * 108, (s + n) * 108); },
   key(i, s) { const l = 'abc'[s - 1]; if (S.night) return 'n' + l; const n = /^\d+$/.test(i.bed) ? +i.bed : 0; return i.k + (n >= 1 && n <= 20 ? n : 0) + l; },
   events(now) {
     const ev = [];
