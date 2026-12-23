@@ -65,7 +65,7 @@ textarea{min-height:76px}input::placeholder{color:var(--dim);font-weight:400}
 <script>
 (() => {
 'use strict';
-const VER = 'titis-8';
+const VER = 'titis-9';
 const KEY = 'tepatdetik.v1';
 const LIBV = 3, ACCV = 3;
 const $ = (id) => document.getElementById(id);
@@ -264,6 +264,21 @@ function vShare() {
 }
 
 /* ---------- bolus ---------- */
+// browser bawaan Instagram dan sejenisnya tidak bisa memasang aplikasi, dan suaranya mudah berhenti
+const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), INAPP = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|BytedanceWebview|; wv\)/i.test(UA);
+const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const HERE = 'https://pamong-id.github.io/tepatdetik/', INTENT = 'intent://pamong-id.github.io/tepatdetik/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(HERE) + ';end';
+let DP = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); DP = e; });
+addEventListener('appinstalled', () => { DP = null; toast('Titis terpasang. Buka dari ikonnya.'); if (V.screen === 'home' || V.screen === 'pasang') { V.screen = 'home'; render(); } });
+const inappBox = () => !INAPP || isApp() ? '' : '<div class="disc" style="margin-bottom:14px"><p><b>Buka di ' + (IOS ? 'Safari' : 'Chrome') + ' dulu.</b> Di dalam Instagram, Titis tidak bisa dipasang dan suara pengingatnya bisa berhenti.</p>' + (IOS ? '<p>Ketuk <b>•••</b> di pojok atas, lalu pilih <b>Buka di browser</b>.</p>' : '<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="' + INTENT + '">Buka di Chrome</a><p style="margin-top:8px">Tidak terbuka? Ketuk <b>⋮</b> di pojok atas, lalu <b>Buka di browser eksternal</b>.</p>') + '<button class="btn ghost sm" data-a="copyLink">Salin tautan</button></div>';
+function vPasang() {
+  const st = IOS ? ['Buka Titis di <b>Safari</b>.', 'Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas).', 'Pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b>.', 'Tutup Safari, lalu buka Titis dari <b>ikonnya</b>.'] : ['Buka Titis di <b>Chrome</b>.', 'Ketuk menu <b>⋮</b> di pojok kanan atas.', 'Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.', 'Buka Titis dari <b>ikonnya</b>.'];
+  return back('home', 'Kembali') + '<h1>Pasang di HP</h1><p class="dim">Gratis, tanpa Play Store atau App Store. Setelah terpasang, Titis bisa dibuka tanpa internet.</p>' + inappBox() +
+    (DP ? '<button class="btn" data-a="doPasang" style="margin-bottom:12px">Pasang sekarang</button>' : '') +
+    '<div class="card"><b>' + (IOS ? 'Di iPhone' : 'Di Android') + '</b><ol style="margin:8px 0 0;padding-left:22px">' + st.map((x) => '<li style="margin-bottom:8px">' + x + '</li>').join('') + '</ol></div>' +
+    '<p class="dim" style="margin-top:12px">Setelah terpasang, jalankan <b>Tes suara latar</b> sekali.</p>';
+}
 const back = (a, t) => '<button class="btn ghost sm" data-a="' + a + '" style="margin-bottom:8px">← ' + t + '</button>';
 const refList = (d) => { const l = !d.own && libOf(d.name), a = l && REF[l.name]; return a ? '<details class="dim" style="margin:0 0 12px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--acc);font-weight:600">Bandingkan ' + a.length + ' catatan acuan ▾</summary><ul style="margin:0;padding-left:18px">' + a.map((t) => '<li style="margin-bottom:6px">' + esc(t) + '</li>').join('') + '</ul></details>' : ''; };
 const srcLine = (d) => '<p class="dim">Sumber waktu: ' + (/^https:\/\//.test(d.url || '') ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener" style="color:var(--acc)">' + esc(d.src.split('; ')[0]) + '</a>' + esc(d.src.slice(d.src.split('; ')[0].length)) : esc(d.src || 'belum dicatat')) + (d.own ? ' · diubah pengguna' : d.doses.length ? ' · belum ditelaah' : '') + '</p>' + refList(d);
@@ -676,7 +691,8 @@ function vWard() {
   return (l.length ? l.map((i) => { const s = stage(i, now); return '<button class="pt" data-a="openInf" data-id="' + i.id + '" style="' + cvar(i) + '"><span class="ptop"><b class="bed">Bed ' + esc(i.bed) + '</b><span id="st' + i.id + '">' + stText(i, s) + '</span></span><span class="cdown" id="cd' + i.id + '">' + (i.paused ? 'Klem ditutup' : s === 3 ? 'Habis' : hms((i.end - now) / 1000)) + '</span><span class="tube"><i id="br' + i.id + '" style="width:' + Math.round(mlLeft(i, now) / i.vol * 100) + '%;background:var(--c2)"></i></span><span class="ptop"><span class="el">' + esc(i.name) + '</span><span id="ml' + i.id + '">± ' + fmtN(mlLeft(i, now), 0) + ' mL</span></span></button>'; }).join('') + '<p class="dim">Boleh pindah aplikasi. Jangan menggeser Titis keluar dari daftar aplikasi terakhir. Hitungan ini perkiraan, tetap cek infus langsung.</p>'
     : '<div class="empty"><svg viewBox="0 0 300 150" width="100%" style="max-width:300px" aria-hidden="true"><path d="M40 0V46Q40 78 72 78H228Q260 78 260 110V150" fill="none" stroke="var(--tube)" stroke-width="22"/><path d="M40 0V46Q40 78 72 78H150" fill="none" stroke="#F06292" stroke-width="14" stroke-linecap="round"/><circle cx="40" cy="20" r="11" fill="#2E9E5B"/><circle cx="205" cy="78" r="11" fill="#2F7DE1"/><circle cx="260" cy="124" r="11" fill="#F7C531"/></svg><h1>Belum ada infus berjalan</h1><p class="mut">Pasang sampai ' + MAXRUN + ' pasien. Titis bersuara sebelum infusnya habis.</p></div>') +
     '<button class="btn" data-a="newDrip" style="margin-top:12px">Infus baru</button>' +
-    (S.tested ? '' : '<button class="btn ghost" data-a="goTest" style="margin-top:10px">Tes suara di HP ini dulu</button>');
+    (S.tested ? '' : '<button class="btn ghost" data-a="goTest" style="margin-top:10px">Tes suara di HP ini dulu</button>') +
+    (isApp() || INAPP ? '' : '<button class="btn ghost" data-a="goPasang" style="margin-top:10px">Pasang di HP</button>');
 }
 
 /* ---------- atur tetes ---------- */
@@ -727,14 +743,14 @@ function vTest() {
 }
 function vMore() {
   const it = (a, t, s) => '<button class="item" data-a="' + a + '"><span class="t"><b>' + t + '</b><small>' + s + '</small></span><span class="dim">›</span></button>';
-  return it('goTest', 'Tes suara latar', S.tested ? 'Terakhir berhasil ' + new Date(S.tested).toLocaleDateString('id-ID', {day: 'numeric', month: 'short'}) : 'Belum dites di HP ini') + it('night', 'Mode malam: ' + (S.night ? 'nyala' : 'mati'), 'Layar gelap, suara diganti nada pelan') + it('goHist', 'Riwayat', S.history.length + ' catatan, tanpa data pasien') + it('about', 'Tentang dan disclaimer', 'Sumber data dan batasan') + '<h2>Obat IV (belum ditelaah apoteker)</h2>' + it('tab" data-v="obat', 'Suntik obat', 'Dosis, laju, dan sumbernya. Hanya untuk latihan') + it('tab" data-v="pompa', 'Laju syringe pump', 'Hitung mL/jam') + it('goShare', 'Bagikan tabel obat', 'Samakan tabel satu unit');
+  return (isApp() ? '' : it('goPasang', 'Pasang di HP', 'Tanpa Play Store atau App Store')) + it('goTest', 'Tes suara latar', S.tested ? 'Terakhir berhasil ' + new Date(S.tested).toLocaleDateString('id-ID', {day: 'numeric', month: 'short'}) : 'Belum dites di HP ini') + it('night', 'Mode malam: ' + (S.night ? 'nyala' : 'mati'), 'Layar gelap, suara diganti nada pelan') + it('goHist', 'Riwayat', S.history.length + ' catatan, tanpa data pasien') + it('about', 'Tentang dan disclaimer', 'Sumber data dan batasan') + '<h2>Obat IV (belum ditelaah apoteker)</h2>' + it('tab" data-v="obat', 'Suntik obat', 'Dosis, laju, dan sumbernya. Hanya untuk latihan') + it('tab" data-v="pompa', 'Laju syringe pump', 'Hitung mL/jam') + it('goShare', 'Bagikan tabel obat', 'Samakan tabel satu unit');
 }
 
 /* ---------- render & event ---------- */
-const SCR = {disc: vDisc, edit: vEdit, pick: vPick, ready: vReady, run: vRun, done: vDone, about: vAbout, drip: vDripSet, inf: vInf, test: vTest, hist: () => back('home', 'Kembali') + '<h1>Riwayat</h1>' + vHistory(), share: () => back('home', 'Kembali') + '<h1>Bagikan tabel</h1>' + vShare()};
+const SCR = {pasang: vPasang, disc: vDisc, edit: vEdit, pick: vPick, ready: vReady, run: vRun, done: vDone, about: vAbout, drip: vDripSet, inf: vInf, test: vTest, hist: () => back('home', 'Kembali') + '<h1>Riwayat</h1>' + vHistory(), share: () => back('home', 'Kembali') + '<h1>Bagikan tabel</h1>' + vShare()};
 function render() {
   const s = V.screen; document.body.classList.toggle('night', !!S.night); document.documentElement.style.background = S.night ? '#0B1220' : ''; document.querySelector('meta[name=theme-color]').content = S.night ? '#0B1220' : '#EDF3FD';
-  $('app').innerHTML = (SCR[s] || vHome)();
+  $('app').innerHTML = (s === 'disc' || (s === 'home' && V.tab === 'pasien') ? inappBox() : '') + (SCR[s] || vHome)();
   const n = $('nav'); n.hidden = s !== 'home'; n.innerHTML = '<div>' + NAV.map((t) => '<button class="' + (V.tab === t[0] || (t[0] === 'lain' && V.tab !== 'pasien') ? 'on' : '') + '" data-a="tab" data-v="' + t[0] + '">' + t[1] + (t[0] === 'pasien' && S.inf.length ? ' ' + S.inf.length : '') + '</button>').join('') + '</div>';
   if (s === 'home' || s === 'inf') ward();
 }
@@ -751,6 +767,9 @@ const A = {
   goHist: () => { V.screen = 'hist'; }, goShare: () => { V.screen = 'share'; }, goTest: () => { V.screen = 'test'; V.tested = false; V.testNo = false; },
   runTest: () => { AT.testAt = Date.now() + 30000; V.tested = true; V.testNo = false; askNotif(); AT.sync(); toast('Mulai. Sekarang pindah aplikasi atau kunci layar.'); return 'stay'; },
   testYes: () => { S.tested = Date.now(); save(); V.screen = 'home'; toast('Bagus. HP ini siap dipakai.'); }, testNo: () => { S.tested = 0; save(); V.testNo = true; return 'stay'; },
+  goPasang: () => { if (DP) { A.doPasang(); return 'keep'; } V.screen = 'pasang'; },
+  doPasang: () => { const p = DP; DP = null; if (p) { p.prompt(); p.userChoice.then((c) => { if (c.outcome !== 'accepted') { V.screen = 'pasang'; render(); } }).catch(() => {}); } return 'keep'; },
+  copyLink: () => { const f = () => toast('Salin manual: ' + HERE); try { navigator.clipboard.writeText(HERE).then(() => toast('Tautan disalin. Tempel di ' + (IOS ? 'Safari' : 'Chrome') + '.'), f); } catch (e) { f(); } return 'keep'; },
   newDrip: () => { openDrip({}); },
   toDrip: () => { const d = cur(), x = V.dose, m = d.own ? 0 : infOf(d); openDrip({name: d.name + ' ' + x.l, floor: Math.max(m, x.lo), min: m ? String(Math.max(m, x.lo)) : '', note: d.note, from: 'ready'}); },
   infDose: (b) => { const d = cur(), x = d.doses[+b.i], m = infOf(d); openDrip({name: d.name + ' ' + x.l, floor: m, min: String(m), note: d.note}); },
