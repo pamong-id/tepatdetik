@@ -65,7 +65,7 @@ textarea{min-height:76px}input::placeholder{color:var(--dim);font-weight:400}
 <script>
 (() => {
 'use strict';
-const VER = 'titis-9';
+const VER = 'titis-10';
 const KEY = 'tepatdetik.v1';
 const LIBV = 3, ACCV = 3;
 const $ = (id) => document.getElementById(id);
@@ -448,7 +448,7 @@ function readEdit() {
 function vAbout() {
   return back('home', 'Kembali') + '<h1>Tentang Titis</h1>' +
     '<p class="mut">Kesalahan yang sering terjadi saat memberi obat IV adalah salah kecepatan. Titis berarti tepat mengenai sasaran, dan juga titik air. Titis membantu memilih cara pemberian, mengatur laju, mencocokkan tetes, dan mengingatkan sebelum habis.</p>' +
-    '<h2>Dari mana datanya</h2><div class="card" style="font-size:15px"><p>Waktu suntik dirangkum dari label resmi produsen dan regulator (AS, Inggris, Swedia) serta buku acuan di bawah. Tiap obat mencantumkan sumber dan halamannya, termasuk acuan yang berbeda.</p><p>Bila sumbernya memberi rentang, timer mulai dari batas <b>paling cepat di sumber itu</b>. Kamu bisa memperlambatnya, tidak bisa mempercepatnya.</p><p>Volume dihitung dari konsentrasi yang kamu cocokkan dengan label ampul. Pilihan sediaan dirujuk ke dokumen Kemenkes (KFA, DOEN, KMK).</p></div><h2>Buku acuan</h2><div class="card" style="font-size:14px">' + BUKU.map((b) => '<p><b>' + esc(b[0]) + '</b><br>' + esc(b[1]) + '</p>').join('') + '</div>' +
+    '<h2>Dari mana datanya</h2><div class="card" style="font-size:15px"><p>Waktu suntik dirangkum dari label resmi produsen dan regulator (AS, Inggris, Swedia) serta buku acuan di bawah. Tiap obat mencantumkan sumber dan halamannya, termasuk acuan yang berbeda.</p><p>Bila sumbernya memberi rentang, timer mulai dari batas <b>paling cepat di sumber itu</b>. Kamu bisa memperlambatnya, tidak bisa mempercepatnya.</p><p>Volume dihitung dari konsentrasi yang kamu cocokkan dengan label ampul. Pilihan sediaan dirujuk ke dokumen Kemenkes (KFA, DOEN, KMK).</p></div><h2>Privasi</h2><div class="card"><p>Titis menghitung jumlah kunjungan halaman lewat Cloudflare, tanpa cookie. Nomor bed, infus, dan riwayat hanya tersimpan di HP ini.</p></div><h2>Buku acuan</h2><div class="card" style="font-size:14px">' + BUKU.map((b) => '<p><b>' + esc(b[0]) + '</b><br>' + esc(b[1]) + '</p>').join('') + '</div>' +
     '<label class="f">Tanda dorongan tiap</label><div class="seg">' + [10, 15, 20, 30].map((s) => '<button class="' + (S.interval === s ? 'on' : '') + '" data-a="int" data-v="' + s + '">' + s + ' dtk</button>').join('') + '</div><p class="dim">Suntikan sampai 1 menit memakai 5 detik. Untuk volume kecil jaraknya diperpanjang agar tiap dorongan minimal 0,1 mL.</p>' +
     '<h2>Disclaimer</h2><div class="disc">' + DISC_TEXT + '</div>' +
     '<p class="dim" style="margin-top:12px">Versi ' + VER + ' · data 22 Des 2026 · berjalan tanpa internet setelah dibuka sekali.</p>';
@@ -877,5 +877,6 @@ setInterval(ward, 1000);
 if (location.hash === '#uji') window.TT = {S, V, AT, ward, stage, render, MT, A, TP, tapText};
 })();
 </script>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e8c1d5814e474284ab22638b583b6401"}'></script>
 </body>
 </html>
