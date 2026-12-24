@@ -88,7 +88,7 @@ async function aksi(id, a) {
 
 /* ---------- suara: rekaman yang sama dengan HP ---------- */
 const SU = {on: false, idx: null, buf: null, q: [], el: new Audio(), main: false, last: {},
-  async muat() { if (this.buf) return; const [a, b] = await Promise.all([fetch('voice7.json').then((r) => r.json()), fetch('voice7.bin').then((r) => r.arrayBuffer())]); this.idx = a; this.buf = new Uint8Array(b); },
+  async muat() { if (this.buf) return; const [a, b] = await Promise.all([fetch('voice8.json').then((r) => r.json()), fetch('voice8.bin').then((r) => r.arrayBuffer())]); this.idx = a; this.buf = new Uint8Array(b); },
   klip(k) { const [s, n] = this.idx[k] || this.idx['n' + k.slice(-1)]; return URL.createObjectURL(new Blob([this.buf.subarray(s * 108, (s + n) * 108)], {type: 'audio/mpeg'})); },
   async nyala(diam) { try { await this.muat(); this.el.src = this.klip(diam ? 'sil' : 'nd'); await this.el.play(); this.on = true; } catch (e) { this.on = false; } $('bsuara').hidden = this.on || !R && !contoh; },
   ucap(k) { if (this.on && !this.q.includes(k)) { this.q.push(k); this.lanjut(); } },

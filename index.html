@@ -65,7 +65,7 @@ textarea{min-height:76px}input::placeholder{color:var(--dim);font-weight:400}
 <script>
 (() => {
 'use strict';
-const VER = 'titis-11';
+const VER = 'titis-12';
 const KEY = 'tepatdetik.v1';
 const LIBV = 3, ACCV = 3;
 const $ = (id) => document.getElementById(id);
@@ -628,7 +628,7 @@ const AT = {
   el: null, buf: null, idx: null, url: '', t0: 0, own: false, testAt: 0, testDone: false, tries: 0,
   need() { return running().length > 0 || (this.testAt && Date.now() < this.testAt + 9000); },
   ok() { return !this.need() || (!!this.el && !this.el.paused && !this.el.error); },
-  async load() { if (this.buf) return; const [a, b] = await Promise.all([fetch('voice7.json').then((r) => r.json()), fetch('voice7.bin').then((r) => r.arrayBuffer())]); this.idx = a; this.buf = new Uint8Array(b); this.min = new Blob([this.clip('sil')]); },
+  async load() { if (this.buf) return; const [a, b] = await Promise.all([fetch('voice8.json').then((r) => r.json()), fetch('voice8.bin').then((r) => r.arrayBuffer())]); this.idx = a; this.buf = new Uint8Array(b); this.min = new Blob([this.clip('sil')]); },
   clip(k) { const [s, n] = this.idx[k] || this.idx['n' + (k.slice(-1) === 'd' ? 'a' : k.slice(-1))] || this.idx.nc; return this.buf.subarray(s * 108, (s + n) * 108); },
   key(i, s) { const l = 'abc'[s - 1]; if (S.night) return 'n' + l; const n = /^\d+$/.test(i.bed) ? +i.bed : 0; return i.k + (n >= 1 && n <= 20 ? n : 0) + l; },
   events(now) {
@@ -653,21 +653,22 @@ const AT = {
   async sync() {
     if (!this.need()) { if (this.el) { this.own = true; this.el.pause(); this.el.removeAttribute('src'); this.el.load(); } return this.bar(); }
     try {
-      if (!this.el) { this.el = new Audio(); this.el.preload = 'auto'; this.el.setAttribute('playsinline', ''); this.el.addEventListener('playing', () => { this.t0 = Date.now() - this.el.currentTime * 1000; this.tries = 0; this.bar(); }); this.el.addEventListener('pause', () => { if (!this.own) this.bar(); }); this.el.addEventListener('ended', () => this.sync()); this.el.addEventListener('error', () => this.bar()); }
+      if (!this.el) { this.el = new Audio(); this.el.preload = 'auto'; this.el.setAttribute('playsinline', ''); this.el.addEventListener('playing', () => { this.t0 = Date.now() - this.el.currentTime * 1000; this.tries = 0; this.media(); this.bar(); }); this.el.addEventListener('pause', () => { if (!this.own && this.need()) { this.media(true); this.bar(); } }); this.el.addEventListener('ended', () => this.sync()); this.el.addEventListener('error', () => this.bar()); }
       await this.load();
       const u = URL.createObjectURL(new Blob(this.parts(Date.now()), {type: 'audio/mpeg'})), old = this.url; this.url = u; this.own = true; this.el.src = u; this.t0 = Date.now(); const p = this.el.play(); this.own = false; if (old) URL.revokeObjectURL(old);
       this.media(); await p;
     } catch (e) { if (e && e.name === 'AbortError') return; }
     this.bar();
   },
-  media() {
+  media(stop) {
     if (!('mediaSession' in navigator)) return;
     const n = running().sort((a, b) => a.end - b.end)[0];
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({title: n ? kind(n) + ' bed ' + n.bed + ' habis ' + clock(n.end) : 'Tes suara', artist: 'Titis menjaga ' + running().length + ' pasien', artwork: [{src: 'icon-192.png', sizes: '192x192', type: 'image/png'}]});
+      navigator.mediaSession.metadata = new MediaMetadata({title: stop ? 'Suara berhenti. Buka Titis' : n ? kind(n) + ' bed ' + n.bed + ' habis ' + clock(n.end) : 'Tes suara', artist: stop ? 'Pengingat bisa tidak berbunyi' : 'Titis memantau ' + running().length + ' infus', artwork: [{src: 'icon-192.png', sizes: '192x192', type: 'image/png'}]});
       // tombol jeda di notifikasi media diabaikan supaya pengingat tidak mati tanpa sengaja
       ['pause', 'stop', 'play', 'seekbackward', 'seekforward', 'previoustrack', 'nexttrack'].forEach((a) => { try { navigator.mediaSession.setActionHandler(a, a === 'play' ? () => this.sync() : () => {}); } catch (e) {} });
-      navigator.mediaSession.playbackState = 'playing';
+      navigator.mediaSession.playbackState = 'none'; navigator.mediaSession.playbackState = stop ? 'paused' : 'playing';
+      if (!stop && navigator.mediaSession.setPositionState) navigator.mediaSession.setPositionState({duration: Infinity, position: 0, playbackRate: 1});
     } catch (e) {}
   },
   // dipanggil tiap detik: hidupkan lagi bila diputus telepon atau aplikasi lain
@@ -933,7 +934,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 if (S.run && S.run.t0 && V.screen === 'home') { V.run = S.run; V.screen = 'run'; V.run.lastStep = 0; render(); if (V.run.pauseAt) { $('pauseBtn').textContent = 'Lanjut'; $('cue').innerHTML = 'Dijeda<small>tahan dorongan</small>'; } TK = setInterval(tick, 200); tick(); } else render();
 AT.load().catch(() => {});
 roHash(); if (V.screen === 'ruang') render(); addEventListener('hashchange', () => { roHash(); if (V.screen === 'ruang') render(); });
-setInterval(ward, 1000);
+let wk = 0; setInterval(() => { if (document.visibilityState === 'visible' || ++wk % 5 === 0) ward(); }, 1000);
 if (location.hash === '#uji' || RAPI === location.origin) window.TT = {RU, S, V, AT, ward, stage, render, MT, A, TP, tapText};
 })();
 </script>
