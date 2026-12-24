@@ -1,4 +1,4 @@
-const CACHE = 'titis-p13';
+const CACHE = 'titis-p15';
 const FILES = ['./', './index.html', './ruang.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './font.woff2', './voice8.json', './voice8.bin'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => (k.startsWith('titis-') || k.startsWith('tepatdetik-')) && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
