@@ -65,7 +65,7 @@ textarea{min-height:76px}input::placeholder{color:var(--dim);font-weight:400}
 <script>
 (() => {
 'use strict';
-const VER = 'titis-12';
+const VER = 'titis-13';
 const KEY = 'tepatdetik.v1';
 const LIBV = 3, ACCV = 3;
 const $ = (id) => document.getElementById(id);
@@ -251,7 +251,7 @@ function vList() {
 
 function vHistory() {
   if (!S.history.length) return '<div class="card mut">Belum ada riwayat. Bolus yang selesai dan drip yang dicatat tersimpan di sini, tanpa data pasien.</div>';
-  return S.history.slice().reverse().slice(0, 60).map((h) => '<div class="card" style="padding:12px 14px"><div class="row" style="justify-content:space-between"><b>' + esc(h.name) + '</b><span class="dim" style="flex:none">' + new Date(h.t).toLocaleString('id-ID', {day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'}) + '</span></div><div class="dim">' + (h.type === 'inf' ? (h.k === 'p' ? 'Pompa' : 'Infus') + ' bed ' + esc(h.bed) + ' · ' + fmtN(h.vol, 0) + ' mL · mulai ' + clock(h.start) : h.type === 'drip' ? 'Drip ' + esc(h.dose) + ' = ' + esc(h.rate) + ' (spuit ' + esc(h.conc) + ')' : 'Bolus ' + (h.dose ? esc(h.dose) + ' · ' : '') + fmtN(h.vol, 2) + ' mL · rencana ' + mmss(h.plan) + ' · aktual ' + mmss(h.act) + (h.stopped ? ' · dihentikan' : '')) + '</div></div>').join('') +
+  return S.history.slice().reverse().slice(0, 60).map((h) => '<div class="card" style="padding:12px 14px"><div class="row" style="justify-content:space-between"><b>' + esc(h.name) + '</b><span class="dim" style="flex:none">' + new Date(h.t).toLocaleString('id-ID', {day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'}) + '</span></div><div class="dim">' + (h.type === 'inf' ? (h.k === 'p' ? 'Pompa' : 'Infus') + ' ' + esc(nbk(h.bed)) + ' · ' + fmtN(h.vol, 0) + ' mL · mulai ' + clock(h.start) : h.type === 'drip' ? 'Drip ' + esc(h.dose) + ' = ' + esc(h.rate) + ' (spuit ' + esc(h.conc) + ')' : 'Bolus ' + (h.dose ? esc(h.dose) + ' · ' : '') + fmtN(h.vol, 2) + ' mL · rencana ' + mmss(h.plan) + ' · aktual ' + mmss(h.act) + (h.stopped ? ' · dihentikan' : '')) + '</div></div>').join('') +
     '<button class="btn ghost" data-a="clearHist" style="margin-top:8px">' + (V.confirmDel === 'hist' ? 'Ketuk lagi untuk menghapus semua riwayat' : 'Hapus riwayat') + '</button>';
 }
 
@@ -286,44 +286,62 @@ async function rrpc(fn, isi) {
   const c = new AbortController(), to = setTimeout(() => c.abort(), 9000);
   try { const x = await fetch(RAPI + '/rest/v1/rpc/' + fn, {method: 'POST', headers: {apikey: RKEY, 'Content-Type': 'application/json'}, body: JSON.stringify(isi), signal: c.signal}); const j = await x.json().catch(() => null); if (!x.ok) throw new Error(j && j.message || 'server'); return j; } finally { clearTimeout(to); }
 }
+// angka saja menjadi "Bed 7", nama bebas dipakai apa adanya
+const nb = (b) => /^\d/.test(b) ? 'Bed ' + b : String(b), nbk = (b) => /^\d/.test(b) ? 'bed ' + b : String(b);
 const kdr = (k) => k.slice(0, 4) + '-' + k.slice(4);
 const RU = {l: [], ok: 0, bad: false, busy: false, next: 0, wait: 3000,
   sig: (i) => [i.bed, i.vol, i.rate, i.f, i.end, i.paused, i.pl, i.cek, i.nc, i.ack, i.gen].join('|'),
   dirty() { return !!(S.rdel && S.rdel.length) || S.inf.some((i) => i.sg !== this.sig(i)); },
-  pack: (i, n) => ({id: i.id, bed: i.bed, vol: i.vol, laju: i.rate, f: i.f || 0, mulai: Math.round(i.start - n), habis: Math.round(i.end - n), jeda: !!i.paused, sisa: i.paused ? i.pl : 0, cek: i.cek || 0, cek_lagi: i.cek ? Math.round(i.nc - n) : null, tahu: i.ack || 0, gen: i.gen || 0}),
+  pack: (i, n) => ({id: i.id, bed: i.bed, vol: i.vol, laju: i.rate, f: i.f || 0, mulai: Math.round(i.start - n), habis: Math.round(i.end - n), jeda: !!i.paused, sisa: i.paused ? i.pl : 0, cek: i.cek || 0, cek_lagi: i.cek ? Math.round(i.nc - n) : null, tahu: i.ack || 0, gen: i.gen || 0, oleh: i.oleh || S.ini || '', ambil: !!i.ambil}),
   async sync(force) {
     const n = Date.now(); if (!S.room || this.busy || (!force && n < this.next)) return; const d = this.dirty(); if (!d && !force && (n - this.ok < 12000 || document.visibilityState !== 'visible' && n - this.ok < 55000)) return;
     this.busy = true; this.next = n + 2000; const k = S.room.k, del = (S.rdel || []).slice(), up = S.inf.filter((i) => i.sg !== this.sig(i)), sg = up.map(this.sig);
     try {
       const j = await rrpc('titis_sinkron', {p_kode: k, p_milik: up.map((i) => this.pack(i, n)).concat(del.map((id) => ({id, selesai: true}))), p_sidik: this.sd || null});
-      if (!S.room || S.room.k !== k) return; up.forEach((i, x) => { i.sg = sg[x]; }); S.rdel = (S.rdel || []).filter((x) => !del.includes(x)); this.take(j);
-    } catch (e) { this.bad = true; this.wait = Math.min(30000, this.wait * 2); this.next = Date.now() + this.wait; if (e.message === 'kode') { S.room = null; this.l = []; save(); toast('Ruangan sudah tidak ada. Titis tetap berjalan di HP ini.'); render(); } } finally { this.busy = false; this.line(); }
+      if (!S.room || S.room.k !== k) return; up.forEach((i, x) => { i.sg = sg[x]; i.ambil = false; }); S.rdel = (S.rdel || []).filter((x) => !del.includes(x)); this.take(j);
+    } catch (e) { this.bad = true; this.wait = Math.min(30000, this.wait * 2); this.next = Date.now() + this.wait; if (e.message === 'kode') { S.room = null; S.senyap = false; this.l = []; save(); AT.sync(); toast('Ruangan sudah tidak ada. Titis tetap berjalan di HP ini.'); render(); } } finally { this.busy = false; this.line(); }
   },
   take(j) {
     if (j.sama) { this.ok = Date.now(); this.bad = false; this.wait = 3000; return; }
-    this.sd = j.sidik; const n = Date.now(), was = JSON.stringify(this.l.map((x) => x.id)); this.ok = n; this.bad = false; this.wait = 3000; S.room.n = j.nama; let ch = false, au = false;
+    this.sd = j.sidik; const n = Date.now(), was = JSON.stringify(this.l.map((x) => x.id)); this.ok = n; this.bad = false; this.wait = 3000; S.room.n = j.nama; const rb = JSON.stringify([S.room.b, S.room.pj]); S.room.b = j.bed || []; S.room.pj = j.pj || {}; if (rb !== JSON.stringify([S.room.b, S.room.pj])) this.ubah = true; let ch = false, au = false;
     j.infus.forEach((x) => {
       const i = S.inf.find((y) => y.id === x.id); if (!i || i.sg !== this.sig(i)) return;
-      if (x.selesai) { S.rdel = S.rdel || []; endRun(i); S.rdel = S.rdel.filter((y) => y !== i.id); toast('Bed ' + i.bed + ': dilepas oleh perawat lain'); if (V.screen === 'inf' && V.infId === i.id) V.screen = 'home'; ch = au = true; return; }
-      if (x.gen > (i.gen || 0)) { Object.assign(i, {gen: x.gen, start: n + x.mulai, end: n + x.habis, dur: i.vol / i.rate, paused: false, pl: 0, ack: 0, noted: 0, cn: 0}); if (i.cek) i.nc = n + x.cek_lagi; closeNotif(i.id); toast('Bed ' + i.bed + ': kantong sudah diganti'); ch = au = true; }
+      if (x.selesai) { S.rdel = S.rdel || []; endRun(i); S.rdel = S.rdel.filter((y) => y !== i.id); toast(nb(i.bed) + ': dilepas oleh perawat lain'); if (V.screen === 'inf' && V.infId === i.id) V.screen = 'home'; ch = au = true; return; }
+      if (x.bed !== i.bed) { toast(nb(i.bed) + ' pindah ke ' + nbk(x.bed)); i.bed = x.bed; closeNotif(i.id); ch = au = true; }
+      if (x.gen > (i.gen || 0)) { Object.assign(i, {gen: x.gen, start: n + x.mulai, end: n + x.habis, dur: i.vol / i.rate, paused: false, pl: 0, ack: 0, noted: 0, cn: 0}); if (i.cek) i.nc = n + x.cek_lagi; closeNotif(i.id); toast(nb(i.bed) + ': kantong sudah diganti'); ch = au = true; }
       else { if (i.cek && x.cek_lagi !== null && n + x.cek_lagi - i.nc > 3000) { i.nc = n + x.cek_lagi; i.cn = 0; closeNotif(i.id); ch = au = true; } if (x.tahu > i.ack) { i.ack = x.tahu; i.noted = Math.max(i.noted, x.tahu); closeNotif(i.id); ch = au = true; } }
       i.sg = this.sig(i);
     });
-    const mine = S.inf.map((i) => i.id); this.l = j.infus.filter((x) => !x.selesai && !mine.includes(x.id) && !(S.rdel || []).includes(x.id)).map((x) => ({id: x.id, bed: x.bed, vol: +x.vol, rate: +x.laju, dur: x.vol / x.laju, f: x.f, end: n + x.habis, paused: x.jeda, pl: +x.sisa, cek: x.cek, nc: n + (x.cek_lagi === null ? 1e12 : x.cek_lagi), ack: x.tahu, k: x.f ? 'i' : 'p'}));
-    save(); if (au) AT.sync(); if ((ch || was !== JSON.stringify(this.l.map((x) => x.id))) && ['home', 'inf'].includes(V.screen) && !/INPUT|SELECT/.test((document.activeElement || {}).tagName || '')) render();
+    j.infus.forEach((x) => {
+      if (x.selesai) return; const i = S.inf.find((y) => y.id === x.id), p = S.room.pj[x.bed] || '';
+      if (i && !i.ambil && p && x.oleh === p && p !== S.ini) { S.inf = S.inf.filter((y) => y !== i); closeNotif(i.id); toast(nb(x.bed) + ' sekarang dipegang ' + p); if (V.screen === 'inf' && V.infId === i.id) V.screen = 'home'; ch = au = true; }
+      if (!i && S.ini && p === S.ini && x.oleh !== S.ini && !(S.rdel || []).includes(x.id)) { const u = S.inf.map((y) => y.col), c = COL.findIndex((q, n) => !u.includes(n)); S.inf.push({id: x.id, k: x.f ? 'i' : 'p', bed: x.bed, name: 'Infus ' + fmtN(+x.vol, 0) + ' mL', vol: +x.vol, rate: +x.laju, dur: x.vol / x.laju, f: x.f, floor: 0, col: c < 0 ? S.inf.length % COL.length : c, start: n + x.mulai, end: n + x.habis, paused: x.jeda, pl: +x.sisa, cek: x.cek, nc: x.cek_lagi === null ? 0 : n + x.cek_lagi, cn: 0, ack: x.tahu, noted: x.tahu, gen: x.gen, oleh: S.ini, ambil: true, sg: ''}); this.next = 0; ch = au = true; }
+    });
+    const mine = S.inf.map((i) => i.id); this.l = j.infus.filter((x) => !x.selesai && !mine.includes(x.id) && !(S.rdel || []).includes(x.id)).map((x) => ({id: x.id, bed: x.bed, vol: +x.vol, rate: +x.laju, dur: x.vol / x.laju, f: x.f, end: n + x.habis, paused: x.jeda, pl: +x.sisa, cek: x.cek, nc: n + (x.cek_lagi === null ? 1e12 : x.cek_lagi), ack: x.tahu, k: x.f ? 'i' : 'p', oleh: x.oleh || '', to: x.tahu_oleh || ''}));
+    save(); if (au) AT.sync(); if ((ch || this.ubah || was !== JSON.stringify(this.l.map((x) => x.id))) && ['home', 'inf'].includes(V.screen) && !/INPUT|SELECT/.test((document.activeElement || {}).tagName || '')) { this.ubah = false; render(); }
   },
-  line() { const e = $('rgl'); if (e && S.room) e.textContent = this.bad ? 'Belum tersambung ke ' + S.room.n + '. Pengingat di HP tetap jalan.' : 'Tersambung ke ' + S.room.n; this.l.forEach((i) => { const a = $('ro' + i.id); if (a) a.textContent = roText(i); }); }
+  line() { const e = $('rgl'); if (e && S.room) e.textContent = this.bad ? 'Belum tersambung ke ' + S.room.n + '. Pengingat di HP tetap jalan.' : 'Tersambung ke ' + S.room.n + (S.senyap ? '. Yang berbunyi PC, bukan HP ini.' : ''); this.l.forEach((i) => { const a = $('ro' + i.id); if (a) a.textContent = roText(i); }); }
 };
 const lamaT = (ms) => { const m = Math.max(1, Math.ceil(ms / 60000 - 1e-6)), h = Math.floor(m / 60); return h ? h + ' jam' + (m % 60 ? ' ' + m % 60 + ' menit' : '') : m + ' menit'; };
-const roText = (i) => { const s = stage(i); return i.paused ? 'Klem ditutup' : s === 3 ? 'Habis' : lamaT(i.end - Date.now()) + ' lagi' + (s === 2 ? ', hampir habis' : cekNo(i) ? ', cek tetesan' : ''); };
-const vOthers = () => !S.room ? '' : '<p class="dim" id="rgl" style="margin-top:14px;font-weight:700"></p>' + (RU.l.length ? '<h2>Bed perawat lain</h2>' + RU.l.slice().sort((a, b) => a.end - b.end).map((i) => '<button class="item" data-a="openRo" data-id="' + esc(i.id) + '"><span class="t"><b>Bed ' + esc(i.bed) + '</b><small id="ro' + esc(i.id) + '">' + roText(i) + '</small></span><span class="dim">›</span></button>').join('') : '');
+const roText = (i) => { const s = stage(i); return i.paused ? 'Klem ditutup' : s === 3 ? 'Habis' : lamaT(i.end - Date.now()) + ' lagi' + (s === 2 ? ', hampir habis' : cekNo(i) ? ', cek tetesan' : '') + (s > 1 && i.ack >= s && i.to && i.to !== 'PC' ? ', ' + i.to + ' ke sana' : ''); };
+const vOthers = () => !S.room ? '' : '<p class="dim" id="rgl" style="margin-top:14px;font-weight:700"></p>' + grupRo(RU.l.filter((i) => milik(i.bed)), 'Bed saya, dipasang perawat lain') + grupRo(RU.l.filter((i) => !milik(i.bed)), 'Bed perawat lain');
+const grupRo = (l, h) => (l.length ? '<h2>' + h + '</h2>' + l.slice().sort((a, b) => a.end - b.end).map((i) => '<button class="item" data-a="openRo" data-id="' + esc(i.id) + '"><span class="t"><b>' + esc(nb(i.bed)) + '</b><small id="ro' + esc(i.id) + '">' + roText(i) + '</small></span><span class="dim">' + esc((S.room.pj || {})[i.bed] || i.oleh || '') + ' ›</span></button>').join('') : '');
 function vRo() {
   const i = RU.l.find((x) => x.id === V.roId); if (!i) { V.screen = 'home'; return vHome(); } const s = stage(i);
-  return back('home', 'Infus') + '<h1>Bed ' + esc(i.bed) + '</h1><div class="card"><p style="font-size:20px"><b>' + fmtN(i.vol, 0) + ' mL' + (i.f ? ', ' + fmtN(i.rate * i.f, 0) + ' tetes/menit' : ', ' + fmtN(i.rate * 60, 1) + ' mL/jam') + '</b></p><p>Sisa sekitar ' + fmtN(mlLeft(i), 0) + ' mL. ' + (i.paused ? 'Klem ditutup.' : s === 3 ? 'Perkiraan sudah habis.' : 'Habis sekitar ' + clock(i.end) + '.') + '</p><p class="dim">Dipasang perawat lain. Pengingatnya berbunyi di HP pemasang dan di PC ruangan.</p></div>' +
-    (s > 1 && i.ack < s ? '<button class="btn" data-a="roAct" data-v="tahu" style="margin-top:12px">Saya ke sana</button>' : '') + (i.cek && !i.paused && s < 3 ? '<button class="btn ghost" data-a="roAct" data-v="cek" style="margin-top:10px">Tetesan sudah dicek</button>' : '') + '<button class="btn ghost" data-a="roAct" data-v="ganti" style="margin-top:10px">' + (V.confirmDel === 'ganti' ? 'Ketuk lagi: mulai dari ' + fmtN(i.vol, 0) + ' mL' : 'Kantong sudah diganti') + '</button><button class="btn ghost" data-a="roAct" data-v="selesai" style="margin-top:10px">' + (V.confirmDel === 'selesai' ? 'Ketuk lagi: hapus dari ruangan' : 'Infus sudah dilepas') + '</button>';
+  return back('home', 'Infus') + '<h1>' + esc(nb(i.bed)) + '</h1><div class="card"><p style="font-size:20px"><b>' + fmtN(i.vol, 0) + ' mL' + (i.f ? ', ' + fmtN(i.rate * i.f, 0) + ' tetes/menit' : ', ' + fmtN(i.rate * 60, 1) + ' mL/jam') + '</b></p><p>Sisa sekitar ' + fmtN(mlLeft(i), 0) + ' mL. ' + (i.paused ? 'Klem ditutup.' : s === 3 ? 'Perkiraan sudah habis.' : 'Habis sekitar ' + clock(i.end) + '.') + '</p><p class="dim">Dipasang perawat lain. Pengingatnya berbunyi di HP pemasang dan di PC ruangan.</p></div>' +
+    (s > 1 && i.ack < s ? '<button class="btn" data-a="roAct" data-v="tahu" style="margin-top:12px">Saya ke sana</button>' : '') + (i.cek && !i.paused && s < 3 ? '<button class="btn ghost" data-a="roAct" data-v="cek" style="margin-top:10px">Tetesan sudah dicek</button>' : '') + '<button class="btn ghost" data-a="roAct" data-v="ganti" style="margin-top:10px">' + (V.confirmDel === 'ganti' ? 'Ketuk lagi: mulai dari ' + fmtN(i.vol, 0) + ' mL' : 'Kantong sudah diganti') + '</button><button class="btn ghost" data-a="roAct" data-v="selesai" style="margin-top:10px">' + (V.confirmDel === 'selesai' ? 'Ketuk lagi: hapus dari ruangan' : 'Infus sudah dilepas') + '</button>' + '<label class="f" for="pbed" style="margin-top:16px">Pindah ke bed</label><div class="row">' + (adaDaftar() ? '<select id="pbed">' + opsiBed('', i.bed) + '</select>' : '<input id="pbed" maxlength="6" autocomplete="off" placeholder="misal 5">') + '<button class="btn sm" data-a="roPindah" style="flex:none">Pindah</button></div>';
+}
+// inisial dan bed tanggung jawab dinas ini
+function vSaya() {
+  const p = S.room.pj || {}, q = V.bs || (V.bs = S.room.b ? S.room.b.map((x) => x.n).filter((b) => S.ini && p[b] === S.ini) : []);
+  return '<h2>Mulai dinas</h2><div class="card"><label class="f" for="ini" style="margin-top:0">Inisial</label><input id="ini" maxlength="8" autocapitalize="characters" autocomplete="off" placeholder="misal AN" value="' + esc(V.ini === undefined ? S.ini || '' : V.ini) + '">' +
+    (adaDaftar() ? '<p style="margin:14px 0 8px;font-weight:700">Bed tanggung jawab saya</p><div style="display:flex;flex-wrap:wrap;gap:8px">' + S.room.b.map((x) => '<button class="btn sm' + (q.includes(x.n) ? '' : ' ghost') + '" style="width:auto;flex:none" data-a="bsPilih" data-b="' + esc(x.n) + '" aria-pressed="' + q.includes(x.n) + '">' + esc(x.n) + (p[x.n] && p[x.n] !== S.ini ? ' <small>(' + esc(p[x.n]) + ')</small>' : '') + '</button>').join('') + '</div>' : '<p class="dim" style="margin-top:10px">Daftar bed belum diatur di PC. Klik Atur bed di layar ruangan.</p>') +
+    '<button class="btn" data-a="bsSimpan" style="margin-top:14px">' + (S.ini && Object.values(p).includes(S.ini) ? 'Simpan' : 'Mulai dinas') + '</button></div>' +
+    (S.ini && Object.values(p).includes(S.ini) ? '<div class="card" style="margin-top:12px"><label class="f" for="ke" style="margin-top:0">Serahkan semua bed saya ke</label><div class="row"><input id="ke" maxlength="8" autocapitalize="characters" autocomplete="off" placeholder="inisial"><button class="btn sm" data-a="serah" style="flex:none">Serahkan</button></div><button class="btn ghost" data-a="akhir" style="margin-top:12px">' + (V.confirmDel === 'akhir' ? 'Ketuk lagi: lepaskan semua bed saya' : 'Akhiri dinas tanpa menyerahkan') + '</button></div>' : '') +
+    '<h2>Bunyi pengingat</h2><div class="card"><div class="seg" style="margin:0"><button class="' + (S.senyap ? '' : 'on') + '" data-a="senyap" data-v="0">HP dan PC</button><button class="' + (S.senyap ? 'on' : '') + '" data-a="senyap" data-v="1">PC saja</button></div><p class="dim" style="margin-top:8px">' + (S.senyap ? '<b>HP ini tidak berbunyi.</b> Pastikan PC menyala, terdengar, dan ada petugas di dekatnya.' : 'HP berbunyi walau layar terkunci. Pemutar media tampil selama ada infus.') + '</p></div>';
 }
 function vRuang() {
-  if (S.room && !V.pindah) return back('home', 'Kembali') + '<h1>Layar ruangan</h1><div class="card"><p style="font-size:20px"><b>Tersambung ke ' + esc(S.room.n) + '</b></p><p>Kode <b>' + kdr(S.room.k) + '</b></p><p>Infus di HP ini tampil di PC nurse station. Perawat lain di ruangan bisa menandai sudah dicek atau diganti.</p></div><button class="btn ghost" data-a="roPutus" style="margin-top:12px">' + (V.confirmDel === 'room' ? 'Ketuk lagi: putuskan' : 'Putuskan dari ruangan') + '</button><p class="dim" style="margin-top:10px">Putuskan saat selesai dinas. Infus yang masih berjalan tetap tampil di PC, dan pengingatnya tetap berbunyi di HP ini.</p>';
+  if (S.room && !V.pindah) return back('home', 'Kembali') + '<h1>Layar ruangan</h1><div class="card"><p style="font-size:20px"><b>Tersambung ke ' + esc(S.room.n) + '</b></p><p>Kode <b>' + kdr(S.room.k) + '</b></p><p>Infus di HP ini tampil di PC nurse station. Perawat lain di ruangan bisa menandai sudah dicek atau diganti.</p></div>' + vSaya() + '<button class="btn ghost" data-a="roPutus" style="margin-top:12px">' + (V.confirmDel === 'room' ? 'Ketuk lagi: putuskan' : 'Putuskan dari ruangan') + '</button><p class="dim" style="margin-top:10px">Putuskan saat selesai dinas. Infus yang masih berjalan tetap tampil di PC, dan pengingatnya tetap berbunyi di HP ini.</p>';
   return back('home', 'Kembali') + '<h1>Layar ruangan</h1>' + (V.gn ? '<div class="card"><p style="font-size:20px"><b>Sambungkan ke ' + esc(V.gn) + '?</b></p><p>Yang dikirim hanya nomor bed, volume, tetesan, dan waktunya. Nama infus atau obat tidak ikut.</p><p>Jangan menulis nama pasien di nomor bed.</p></div><button class="btn" data-a="roJoin" style="margin-top:12px">Sambungkan</button>' :
     '<p>Buka Titis di PC nurse station, buat ruangan, lalu isi kodenya di sini atau pindai QR-nya dengan kamera HP.</p><label class="f" for="gk">Kode ruangan</label><input id="gk" maxlength="9" autocapitalize="characters" autocomplete="off" placeholder="ABCD-2345" value="' + esc(V.gk || '') + '"><button class="btn" data-a="roFind" style="margin-top:12px">Cari ruangan</button>');
 }
@@ -587,7 +605,7 @@ function importTable(file) {
    Semua hitungan memakai jam (waktu habis disimpan), bukan hitungan detik, jadi tetap benar setelah pindah aplikasi,
    layar terkunci, atau halaman dimuat ulang. */
 const COL = [['#F8A9C2', '#D01F62', '#fff'], ['#9CC6FA', '#1F6FD6', '#fff'], ['#A5DDB9', '#1E8048', '#fff'], ['#FBE08A', '#F5BD16', '#12264A'], ['#CDBBF5', '#6B47C4', '#fff'], ['#FFC59E', '#C94F0A', '#fff']];
-const MAXRUN = 6;
+const MAXRUN = 12;
 const cvar = (i) => '--c1:' + COL[i.col][0] + ';--c2:' + COL[i.col][1] + ';--c3:' + COL[i.col][2];
 const clock = (t) => new Date(t).toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'});
 const hms = (s) => { s = Math.max(0, Math.ceil(s - 1e-6)); const h = Math.floor(s / 3600); return h ? h + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') : mmss(s); };
@@ -605,7 +623,7 @@ const running = () => S.inf.filter((i) => !i.paused);
 
 function addRun(o) {
   if (S.inf.length >= MAXRUN) { toast('Maksimal ' + MAXRUN + ' pasien sekaligus. Selesaikan salah satu dulu.'); return false; }
-  const used = S.inf.map((i) => i.col), col = COL.findIndex((c, n) => !used.includes(n)), now = Date.now();
+  const used = S.inf.map((i) => i.col), fr = COL.findIndex((c, n) => !used.includes(n)), col = fr < 0 ? S.inf.length % COL.length : fr, now = Date.now();
   S.inf.push(Object.assign({id: uid(), col: col < 0 ? 0 : col, start: now, end: now + o.dur * 60000, ack: 0, noted: 0, paused: false, pl: 0, floor: 0, f: 0}, o));
   save(); askNotif(); AT.sync(); return true;
 }
@@ -626,21 +644,21 @@ function endRun(i) {
 const FR = 36, HZN = 8 * 3600000;
 const AT = {
   el: null, buf: null, idx: null, url: '', t0: 0, own: false, testAt: 0, testDone: false, tries: 0,
-  need() { return running().length > 0 || (this.testAt && Date.now() < this.testAt + 9000); },
+  need() { return (running().length > 0 && !(S.room && S.senyap)) || (this.testAt && Date.now() < this.testAt + 9000); },
   ok() { return !this.need() || (!!this.el && !this.el.paused && !this.el.error); },
   async load() { if (this.buf) return; const [a, b] = await Promise.all([fetch('voice8.json').then((r) => r.json()), fetch('voice8.bin').then((r) => r.arrayBuffer())]); this.idx = a; this.buf = new Uint8Array(b); this.min = new Blob([this.clip('sil')]); },
   clip(k) { const [s, n] = this.idx[k] || this.idx['n' + (k.slice(-1) === 'd' ? 'a' : k.slice(-1))] || this.idx.nc; return this.buf.subarray(s * 108, (s + n) * 108); },
   key(i, s) { const l = 'abc'[s - 1]; if (S.night) return 'n' + l; const n = /^\d+$/.test(i.bed) ? +i.bed : 0; return i.k + (n >= 1 && n <= 20 ? n : 0) + l; },
   events(now) {
     const ev = [];
-    running().forEach((i) => {
+    if (!(S.room && S.senyap)) running().forEach((i) => {
       const put = (s, t) => { if (t >= now - 500 && t < now + HZN) ev.push({t: Math.max(t, now), s, k: this.key(i, s)}); };
       const a = dueAt(i, 1), b = dueAt(i, 2), c = dueAt(i, 3);
       if (i.ack < 1 && a > now) put(1, a);
       if (i.ack < 2 && isFinite(b)) { let t = Math.max(b, b < now ? now + 400 : b); for (; t < c - 12000; t += 45000) put(2, t); }
       if (i.ack < 3) { const t = c < now ? now + 400 : c; for (let n = 0; n < 20; n++) put(3, t + n * 20000); }
     });
-    running().forEach((i) => { if (i.cek) for (let t = i.nc; t < Math.min(cekEnd(i), now + HZN); t += i.cek * 60000) if (t > now) ev.push({t, s: 0, k: S.night ? 'nd' : 'i' + (/^\d+$/.test(i.bed) && +i.bed >= 1 && +i.bed <= 20 ? +i.bed : 0) + 'd'}); });
+    if (!(S.room && S.senyap)) running().forEach((i) => { if (i.cek) for (let t = i.nc; t < Math.min(cekEnd(i), now + HZN); t += i.cek * 60000) if (t > now) ev.push({t, s: 0, k: S.night ? 'nd' : 'i' + (/^\d+$/.test(i.bed) && +i.bed >= 1 && +i.bed <= 20 ? +i.bed : 0) + 'd'}); });
     if (this.testAt > now) ev.push({t: this.testAt, s: 9, k: 'tes'});
     return ev.sort((x, y) => x.t - y.t || y.s - x.s);
   },
@@ -664,7 +682,7 @@ const AT = {
     if (!('mediaSession' in navigator)) return;
     const n = running().sort((a, b) => a.end - b.end)[0];
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({title: stop ? 'Suara berhenti. Buka Titis' : n ? kind(n) + ' bed ' + n.bed + ' habis ' + clock(n.end) : 'Tes suara', artist: stop ? 'Pengingat bisa tidak berbunyi' : 'Titis memantau ' + running().length + ' infus', artwork: [{src: 'icon-192.png', sizes: '192x192', type: 'image/png'}]});
+      navigator.mediaSession.metadata = new MediaMetadata({title: stop ? 'Suara berhenti. Buka Titis' : n ? kind(n) + ' ' + nbk(n.bed) + ' habis ' + clock(n.end) : 'Tes suara', artist: stop ? 'Pengingat bisa tidak berbunyi' : 'Titis memantau ' + running().length + ' infus', artwork: [{src: 'icon-192.png', sizes: '192x192', type: 'image/png'}]});
       // tombol jeda di notifikasi media diabaikan supaya pengingat tidak mati tanpa sengaja
       ['pause', 'stop', 'play', 'seekbackward', 'seekforward', 'previoustrack', 'nexttrack'].forEach((a) => { try { navigator.mediaSession.setActionHandler(a, a === 'play' ? () => this.sync() : () => {}); } catch (e) {} });
       navigator.mediaSession.playbackState = 'none'; navigator.mediaSession.playbackState = stop ? 'paused' : 'playing';
@@ -686,7 +704,7 @@ const askNotif = () => { try { if ('Notification' in window && Notification.perm
 const regn = () => ('serviceWorker' in navigator ? navigator.serviceWorker.getRegistration() : Promise.resolve(null)).catch(() => null);
 function notif(i, s) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
-  const title = 'Bed ' + i.bed + ': ' + (s === 0 ? 'cek tetesan' : s === 3 ? kind(i).toLowerCase() + ' habis' : s === 2 ? 'hampir habis' : '10 menit lagi');
+  const title = nb(i.bed) + ': ' + (s === 0 ? 'cek tetesan' : s === 3 ? kind(i).toLowerCase() + ' habis' : s === 2 ? 'hampir habis' : '10 menit lagi');
   regn().then((r) => r && r.showNotification(title, {body: (s ? '' : 'Cocokkan ' + fmtN(i.rate * i.f, 0) + ' tetes/menit. ') + 'Perkiraan habis ' + clock(i.end) + '. Cek langsung ke pasien.', tag: 'titis-' + i.id, renotify: true, requireInteraction: s > 1, silent: false, vibrate: s > 1 ? [400, 150, 400, 150, 400] : [250], icon: 'icon-192.png', badge: 'icon-192.png'})).catch(() => {});
 }
 const closeNotif = (id) => regn().then((r) => r && r.getNotifications({tag: 'titis-' + id}).then((l) => l.forEach((n) => n.close()))).catch(() => {});
@@ -696,8 +714,8 @@ function ward() {
   const now = Date.now();
   S.inf.forEach((i) => {
     const s = stage(i, now), cn = cekNo(i, now);
-    if (cn > (i.cn || 0)) { i.cn = cn; notif(i, 0); buzz(250); toast('Bed ' + i.bed + ': cek tetesan'); save(); if (V.screen === 'inf' && V.infId === i.id && !TP.l.length && (document.activeElement || {}).id !== 'rem') render(); }
-    if (s > i.noted) { i.noted = s; if (s > i.ack) { notif(i, s); buzz(s > 1 ? [400, 150, 400, 150, 400] : 250); if (s === 1) { i.ack = 1; toast(kind(i) + ' bed ' + i.bed + ': 10 menit lagi habis'); } } save(); }
+    if (cn > (i.cn || 0)) { i.cn = cn; notif(i, 0); buzz(250); toast(nb(i.bed) + ': cek tetesan'); save(); if (V.screen === 'inf' && V.infId === i.id && !TP.l.length && (document.activeElement || {}).id !== 'rem') render(); }
+    if (s > i.noted) { i.noted = s; if (s > i.ack) { notif(i, s); buzz(s > 1 ? [400, 150, 400, 150, 400] : 250); if (s === 1) { i.ack = 1; toast(kind(i) + ' ' + nbk(i.bed) + ': 10 menit lagi habis'); } } save(); }
     else if (s > 1 && s > i.ack && Math.floor(now / 1000) % 10 === 0) buzz([400, 150, 400]);
     const g = (k) => $(k + i.id); if (g('cd')) { g('cd').textContent = i.paused ? 'Klem ditutup' : s === 3 ? 'Habis' : hms((i.end - now) / 1000); g('ml').textContent = '± ' + fmtN(mlLeft(i, now), 0) + ' mL'; g('br').style.width = Math.round(mlLeft(i, now) / i.vol * 100) + '%'; g('st').textContent = stText(i, s); }
   });
@@ -708,7 +726,7 @@ let alKey = '';
 function drawAlert(now) {
   const l = S.inf.filter((i) => { const s = stage(i, now); return s > 1 && s > i.ack; }).sort((a, b) => a.end - b.end), key = l.map((i) => i.id + stage(i, now)).join();
   if (key === alKey) return; alKey = key; const el = $('alert'); el.hidden = !l.length;
-  el.innerHTML = l.map((i) => { const s = stage(i, now); return '<div class="al" style="' + cvar(i) + '"><div class="albed">Bed ' + esc(i.bed) + '</div><p style="font-size:24px;font-weight:800">' + kind(i) + (s === 3 ? ' sudah habis' : ' hampir habis') + '</p><p>' + esc(i.name) + '</p><button class="btn" data-a="ack" data-id="' + i.id + '" style="margin-top:14px">Saya ke sana</button></div>'; }).join('');
+  el.innerHTML = l.map((i) => { const s = stage(i, now); return '<div class="al" style="' + cvar(i) + '"><div class="albed">' + esc(nb(i.bed)) + '</div><p style="font-size:24px;font-weight:800">' + kind(i) + (s === 3 ? ' sudah habis' : ' hampir habis') + '</p><p>' + esc(i.name) + '</p><button class="btn" data-a="ack" data-id="' + i.id + '" style="margin-top:14px">Saya ke sana</button></div>'; }).join('');
 }
 
 /* ---------- metronom tetes ---------- */
@@ -740,9 +758,14 @@ function tapText() {
 }
 
 /* ---------- layar pasien ---------- */
+const kartuDinas = () => {
+  if (!adaDaftar()) return ''; const m = S.room.b.map((x) => x.n).filter(milik);
+  return m.length ? '<div class="card" style="margin-bottom:12px"><div class="row" style="align-items:center"><div style="flex:1"><b style="font-size:18px">' + esc(S.ini) + ' dinas di ' + esc(S.room.n) + '</b><p class="mut" style="margin:2px 0 0">' + esc(m.join(', ')) + '</p></div><button class="btn ghost sm" data-a="goRuang" style="width:auto;flex:none">Ubah</button></div></div>'
+    : '<div class="card" style="margin-bottom:12px;border:2px solid var(--acc)"><b style="font-size:18px">' + esc(S.room.n) + '</b><p class="mut" style="margin:2px 0 10px">Isi inisial dan pilih bed-mu dulu.</p><button class="btn" data-a="goRuang">Mulai dinas</button></div>';
+};
 function vWard() {
   const l = S.inf.slice().sort((a, b) => a.end - b.end), now = Date.now();
-  return (l.length ? l.map((i) => { const s = stage(i, now); return '<button class="pt" data-a="openInf" data-id="' + i.id + '" style="' + cvar(i) + '"><span class="ptop"><b class="bed">Bed ' + esc(i.bed) + '</b><span id="st' + i.id + '">' + stText(i, s) + '</span></span><span class="cdown" id="cd' + i.id + '">' + (i.paused ? 'Klem ditutup' : s === 3 ? 'Habis' : hms((i.end - now) / 1000)) + '</span><span class="tube"><i id="br' + i.id + '" style="width:' + Math.round(mlLeft(i, now) / i.vol * 100) + '%;background:var(--c2)"></i></span><span class="ptop"><span class="el">' + esc(i.name) + '</span><span id="ml' + i.id + '">± ' + fmtN(mlLeft(i, now), 0) + ' mL</span></span></button>'; }).join('') + '<p class="dim">Boleh pindah aplikasi. Jangan menggeser Titis keluar dari daftar aplikasi terakhir. Hitungan ini perkiraan, tetap cek infus langsung.</p>'
+  return kartuDinas() + (l.length ? l.map((i) => { const s = stage(i, now); return '<button class="pt" data-a="openInf" data-id="' + i.id + '" style="' + cvar(i) + '"><span class="ptop"><b class="bed">' + esc(nb(i.bed)) + '</b><span id="st' + i.id + '">' + stText(i, s) + '</span></span><span class="cdown" id="cd' + i.id + '">' + (i.paused ? 'Klem ditutup' : s === 3 ? 'Habis' : hms((i.end - now) / 1000)) + '</span><span class="tube"><i id="br' + i.id + '" style="width:' + Math.round(mlLeft(i, now) / i.vol * 100) + '%;background:var(--c2)"></i></span><span class="ptop"><span class="el">' + esc(i.name) + '</span><span id="ml' + i.id + '">± ' + fmtN(mlLeft(i, now), 0) + ' mL</span></span></button>'; }).join('') + '<p class="dim">Boleh pindah aplikasi. Jangan menggeser Titis keluar dari daftar aplikasi terakhir. Hitungan ini perkiraan, tetap cek infus langsung.</p>'
     : '<div class="empty"><svg viewBox="0 0 300 150" width="100%" style="max-width:300px" aria-hidden="true"><path d="M40 0V46Q40 78 72 78H228Q260 78 260 110V150" fill="none" stroke="var(--tube)" stroke-width="22"/><path d="M40 0V46Q40 78 72 78H150" fill="none" stroke="#F06292" stroke-width="14" stroke-linecap="round"/><circle cx="40" cy="20" r="11" fill="#2E9E5B"/><circle cx="205" cy="78" r="11" fill="#2F7DE1"/><circle cx="260" cy="124" r="11" fill="#F7C531"/></svg><h1>Belum ada infus berjalan</h1><p class="mut">Pasang sampai ' + MAXRUN + ' pasien. Titis bersuara sebelum infusnya habis.</p></div>') +
     '<button class="btn" data-a="newDrip" style="margin-top:12px">Infus baru</button>' + vOthers() +
     (S.tested ? '' : '<button class="btn ghost" data-a="goTest" style="margin-top:10px">Tes suara di HP ini dulu</button>') +
@@ -767,7 +790,11 @@ function dripBody() {
   return '<div class="chrow">' + chamber('#2F7DE1') + '<div><div class="huge">' + fmtN(r.tpm, r.tpm < 10 ? 1 : 0) + '</div><b>tetes/menit</b><p class="mut" style="margin-top:8px">1 tetes tiap ' + fmtN(60 / r.tpm, 1) + ' detik<br>Habis dalam ' + (r.min >= 60 ? Math.floor(Math.round(r.min) / 60) + ' jam ' + (Math.round(r.min) % 60 ? Math.round(r.min) % 60 + ' menit' : '') : fmtN(r.min, 0) + ' menit') + '<br>Infusion pump: ' + fmtN(r.rate * 60, 1) + ' mL/jam</p></div></div>' +
     (r.stop ? '<div class="stopbig">' + esc(r.stop) + '</div>' : r.tpm > 100 ? '<div class="disc">Lebih dari 100 tetes/menit sulit dihitung dengan mata. Pakai infusion pump bila ada.</div>' : '') + mtBtns();
 }
-const bedField = (v) => '<label class="f" for="bed">Nomor bed</label><input id="bed" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="misal 3" value="' + esc(v) + '">';
+// tersambung ke ruangan yang punya daftar bed: tinggal pilih, bed sendiri di atas
+const milik = (b) => !!(S.ini && S.room && S.room.pj && S.room.pj[b] === S.ini);
+const opsiBed = (v, no) => { const l = S.room.b.map((x) => x.n).filter((b) => b !== no), isi = (b) => S.inf.concat(RU.l).some((i) => i.bed === b), o = (b) => '<option value="' + esc(b) + '"' + (b === v ? ' selected' : '') + '>' + esc(nb(b)) + (isi(b) ? ' (ada infus)' : '') + '</option>', a = l.filter(milik), z = l.filter((b) => !milik(b)); return '<option value="">Pilih bed</option>' + (a.length ? '<optgroup label="Bed saya">' + a.map(o).join('') + '</optgroup><optgroup label="Bed lain">' + z.map(o).join('') + '</optgroup>' : z.map(o).join('')); };
+const adaDaftar = () => !!(S.room && S.room.b && S.room.b.length);
+const bedField = (v) => adaDaftar() ? '<label class="f" for="bed">Bed</label><select id="bed">' + opsiBed(v) + '</select>' : '<label class="f" for="bed">Nomor bed</label><input id="bed" maxlength="6" autocomplete="off" placeholder="misal 3" value="' + esc(v) + '">';
 function vDripSet() {
   const q = V.dr, t = q.mode === 'time';
   return back(q.from === 'ready' ? 'toReady' : 'home', 'Kembali') + '<h1>' + (q.name ? esc(q.name) : 'Infus baru') + '</h1>' +
@@ -782,10 +809,10 @@ function vInf() {
   const i = S.inf.find((x) => x.id === V.infId); if (!i) { V.screen = 'home'; return vHome(); }
   const s = stage(i); if (i.k === 'i') mtSet(i.rate * i.f);
   const fast = i.floor && i.rate * i.floor > i.vol * 1.02;
-  return back('home', 'Pasien') + '<div class="pt" style="' + cvar(i) + '"><span class="ptop"><b class="bed">Bed ' + esc(i.bed) + '</b><span id="st' + i.id + '">' + stText(i, s) + '</span></span><span class="cdown" id="cd' + i.id + '"></span><span class="tube"><i id="br' + i.id + '" style="background:var(--c2)"></i></span><span class="ptop"><span>' + esc(i.name) + '</span><span id="ml' + i.id + '"></span></span></div>' +
+  return back('home', 'Pasien') + '<div class="pt" style="' + cvar(i) + '"><span class="ptop"><b class="bed">' + esc(nb(i.bed)) + '</b><span id="st' + i.id + '">' + stText(i, s) + '</span></span><span class="cdown" id="cd' + i.id + '"></span><span class="tube"><i id="br' + i.id + '" style="background:var(--c2)"></i></span><span class="ptop"><span>' + esc(i.name) + '</span><span id="ml' + i.id + '"></span></span></div>' +
     (fast ? '<div class="stopbig">Laju ini terlalu cepat. ' + esc(i.name) + ' minimal ' + fmtN(i.floor, 1) + ' menit. Perlambat klem.</div>' : '') +
     '<div class="row" style="margin-top:12px"><button class="btn ghost" data-a="hold">' + (i.paused ? (i.k === 'p' ? 'Jalankan lagi' : 'Klem dibuka lagi') : i.k === 'p' ? 'Pompa dijeda' : 'Klem ditutup') + '</button><button class="btn" data-a="endInf">' + (V.confirmDel === i.id ? 'Ketuk lagi: selesai' : 'Selesai') + '</button></div>' + (i.k === 'i' ? '<button class="btn ghost" data-a="baru" style="margin-top:10px">' + (V.confirmDel === 'baru' ? 'Ketuk lagi: mulai dari ' + fmtN(i.vol, 0) + ' mL' : 'Kantong sudah diganti') + '</button>' : '') +
-    (cekNo(i) ? '<div class="card" style="margin-top:12px;border:2px solid var(--acc)"><b style="font-size:20px">Waktunya cek tetesan</b><p>1. Lihat sisa di kantong, lalu perbarui bila berbeda.<br>2. Ketuk mengikuti tetes di bagian Cocokkan tetes.</p><button class="btn" data-a="cekOk">Sudah dicek, masih sesuai</button></div>' : '') + '<h2>Sisa sebenarnya</h2><div class="card"><label class="f" for="rem" style="margin-top:0">Lihat ' + (i.k === 'p' ? 'spuit' : 'kantong') + ', sisa berapa mL?</label><div class="row"><input id="rem" inputmode="decimal" placeholder="misal 40" value=""><button class="btn sm" data-a="setRem" style="flex:none">Perbarui</button></div></div>' +
+    (cekNo(i) ? '<div class="card" style="margin-top:12px;border:2px solid var(--acc)"><b style="font-size:20px">Waktunya cek tetesan</b><p>1. Lihat sisa di kantong, lalu perbarui bila berbeda.<br>2. Ketuk mengikuti tetes di bagian Cocokkan tetes.</p><button class="btn" data-a="cekOk">Sudah dicek, masih sesuai</button></div>' : '') + '<label class="f" for="pbed" style="margin-top:16px">Pindah ke bed</label><div class="row">' + (adaDaftar() ? '<select id="pbed">' + opsiBed('', i.bed) + '</select>' : '<input id="pbed" maxlength="6" autocomplete="off" placeholder="misal 5">') + '<button class="btn sm" data-a="pindah" style="flex:none">Pindah</button></div>' + '<h2>Sisa sebenarnya</h2><div class="card"><label class="f" for="rem" style="margin-top:0">Lihat ' + (i.k === 'p' ? 'spuit' : 'kantong') + ', sisa berapa mL?</label><div class="row"><input id="rem" inputmode="decimal" placeholder="misal 40" value=""><button class="btn sm" data-a="setRem" style="flex:none">Perbarui</button></div></div>' +
     (i.k === 'i' ? '<h2>Cocokkan tetes</h2><div class="chrow">' + chamber(COL[i.col][1]) + '<div><div class="huge">' + fmtN(i.rate * i.f, 0) + '</div><b>tetes/menit</b></div></div>' + mtBtns() : '<p class="mut">Laju ' + fmtN(i.rate * 60, 1) + ' mL/jam</p>');
 }
 function vTest() {
@@ -821,11 +848,18 @@ const A = {
   goHist: () => { V.screen = 'hist'; }, goShare: () => { V.screen = 'share'; }, goTest: () => { V.screen = 'test'; V.tested = false; V.testNo = false; },
   runTest: () => { AT.testAt = Date.now() + 30000; V.tested = true; V.testNo = false; askNotif(); AT.sync(); toast('Mulai. Sekarang pindah aplikasi atau kunci layar.'); return 'stay'; },
   testYes: () => { S.tested = Date.now(); save(); V.screen = 'home'; toast('Bagus. HP ini siap dipakai.'); }, testNo: () => { S.tested = 0; save(); V.testNo = true; return 'stay'; },
-  goRuang: () => { V.screen = 'ruang'; V.gn = ''; V.pindah = false; }, roFind: () => { roFind($('gk').value); return 'keep'; },
-  roJoin: () => { S.inf.forEach((i) => { i.sg = ''; }); S.rdel = []; S.room = {k: V.gk, n: V.gn}; V.gn = ''; V.pindah = false; RU.l = []; RU.sd = null; save(); RU.next = 0; RU.sync(true); V.tab = 'pasien'; V.screen = 'home'; toast('Tersambung ke ' + S.room.n); },
-  roPutus: () => { if (V.confirmDel !== 'room') { V.confirmDel = 'room'; return 'stay'; } V.confirmDel = null; S.room = null; S.rdel = []; RU.l = []; save(); V.screen = 'home'; toast('HP ini tidak lagi tersambung'); },
+  goRuang: () => { V.screen = 'ruang'; V.gn = ''; V.pindah = false; V.bs = null; V.ini = undefined; },
+  bsPilih: (d) => { V.ini = $('ini').value; V.bs = V.bs.includes(d.b) ? V.bs.filter((x) => x !== d.b) : V.bs.concat(d.b); return 'stay'; },
+  bsSimpan: () => { const n = $('ini').value.trim().toUpperCase(); if (!n) { toast('Isi inisial dulu'); $('ini').focus(); return 'keep'; } rrpc('titis_pj', {p_kode: S.room.k, p_ini: n, p_bed: V.bs || []}).then((j) => { S.ini = n; V.ini = undefined; V.bs = null; RU.take(j); save(); toast(milik((S.room.b.find((x) => milik(x.n)) || {}).n) ? 'Selamat bertugas, ' + n : 'Tersimpan'); V.tab = 'pasien'; V.screen = 'home'; render(); scrollTo(0, 0); }, () => toast('Belum tersimpan. Cek internet, lalu coba lagi.')); return 'keep'; },
+  serah: () => { const n = $('ke').value.trim().toUpperCase(); if (!n || n === S.ini) { toast('Isi inisial perawat penerima'); return 'keep'; } rrpc('titis_pj', {p_kode: S.room.k, p_ini: n, p_bed: [], p_dari: S.ini}).then((j) => { V.bs = null; S.ini = ''; V.ini = undefined; RU.take(j); save(); V.tab = 'pasien'; V.screen = 'home'; toast('Semua bed diserahkan ke ' + n); render(); scrollTo(0, 0); }, () => toast('Belum terkirim. Cek internet, lalu coba lagi.')); return 'keep'; },
+  akhir: () => { if (V.confirmDel !== 'akhir') { V.confirmDel = 'akhir'; return 'stay'; } V.confirmDel = null; rrpc('titis_pj', {p_kode: S.room.k, p_ini: S.ini, p_bed: []}).then((j) => { S.ini = ''; V.ini = undefined; V.bs = null; RU.take(j); save(); V.tab = 'pasien'; V.screen = 'home'; toast('Dinas selesai'); render(); scrollTo(0, 0); }, () => toast('Belum terkirim. Cek internet, lalu coba lagi.')); return 'keep'; },
+  senyap: (d) => { S.senyap = d.v === '1'; save(); AT.sync(); return 'stay'; },
+  pindah: () => { const i = S.inf.find((x) => x.id === V.infId), b = $('pbed').value.trim(); if (!b) { toast('Pilih bed tujuan'); return 'keep'; } toast(nb(i.bed) + ' pindah ke ' + nbk(b)); i.bed = b; closeNotif(i.id); save(); AT.sync(); RU.next = 0; return 'stay'; },
+  roPindah: () => { const b = $('pbed').value.trim(); if (!b) { toast('Pilih bed tujuan'); return 'keep'; } return A.roAct({v: 'pindah', n: b}); }, roFind: () => { roFind($('gk').value); return 'keep'; },
+  roJoin: () => { S.inf.forEach((i) => { i.sg = ''; }); S.rdel = []; S.room = {k: V.gk, n: V.gn}; V.gn = ''; V.pindah = false; RU.l = []; RU.sd = null; save(); RU.next = 0; RU.sync(true).then(() => { if (adaDaftar()) { A.goRuang(); render(); } }); V.tab = 'pasien'; V.screen = 'home'; toast('Tersambung ke ' + S.room.n); },
+  roPutus: () => { if (V.confirmDel !== 'room') { V.confirmDel = 'room'; return 'stay'; } V.confirmDel = null; S.room = null; S.rdel = []; S.senyap = false; RU.l = []; save(); AT.sync(); V.screen = 'home'; toast('HP ini tidak lagi tersambung'); },
   openRo: (b) => { V.roId = b.id; V.confirmDel = null; V.screen = 'ro'; },
-  roAct: (b) => { const i = RU.l.find((x) => x.id === V.roId); if (!i) return; const s = stage(i); if (((b.v === 'ganti' && s < 1) || (b.v === 'selesai' && s < 3)) && V.confirmDel !== b.v) { V.confirmDel = b.v; return 'stay'; } V.confirmDel = null; rrpc('titis_aksi', {p_kode: S.room.k, p_id: i.id, p_aksi: b.v}).then((j) => { RU.take(j); toast('Bed ' + i.bed + ': tercatat'); V.screen = 'home'; render(); }, () => toast('Belum terkirim. Cek internet, lalu coba lagi.')); return 'keep'; },
+  roAct: (b) => { const i = RU.l.find((x) => x.id === V.roId); if (!i) return; const s = stage(i); if (((b.v === 'ganti' && s < 1) || (b.v === 'selesai' && s < 3)) && V.confirmDel !== b.v) { V.confirmDel = b.v; return 'stay'; } V.confirmDel = null; rrpc('titis_aksi', {p_kode: S.room.k, p_id: i.id, p_aksi: b.v, p_oleh: S.ini || '', p_nilai: b.n || ''}).then((j) => { RU.take(j); toast(nb(i.bed) + ': tercatat'); V.screen = 'home'; render(); }, () => toast('Belum terkirim. Cek internet, lalu coba lagi.')); return 'keep'; },
   baru: () => { const i = S.inf.find((x) => x.id === V.infId), n = Date.now(); if (stage(i) < 1 && V.confirmDel !== 'baru') { V.confirmDel = 'baru'; return 'stay'; } V.confirmDel = null; Object.assign(i, {start: n, dur: i.vol / i.rate, end: n + i.vol / i.rate * 60000, paused: false, pl: 0, ack: 0, noted: 0, cn: 0, nc: n + (i.cek || 0) * 60000, gen: (i.gen || 0) + 1}); closeNotif(i.id); save(); AT.sync(); toast('Kantong baru. Cocokkan lagi tetesannya.'); return 'stay'; },
   goPasang: () => { if (DP) { A.doPasang(); return 'keep'; } V.screen = 'pasang'; },
   doPasang: () => { const p = DP; DP = null; if (p) { p.prompt(); p.userChoice.then((c) => { if (c.outcome !== 'accepted') { V.screen = 'pasang'; render(); } }).catch(() => {}); } return 'keep'; },
@@ -839,14 +873,14 @@ const A = {
   mts: () => { MT.snd = !MT.snd; $('mtsb').textContent = 'Bunyi: ' + (MT.snd ? 'nyala' : 'mati'); $('mtsb').setAttribute('aria-pressed', MT.snd); if (MT.snd && !MT.on) A.mt(); return 'keep'; },
   tap: () => { tapNow(); $('tapo').innerHTML = tapText(); return 'keep'; },
   useTap: () => { const n = Math.round(TP.r); TP.l = []; TP.r = 0; if (V.screen === 'inf') { const i = S.inf.find((x) => x.id === V.infId); cekDone(i); reRun(i, mlLeft(i), n / i.f); toast('Waktu habis dihitung ulang'); } else { V.dr.mode = 'drop'; V.dr.tpm = String(n); } MT.on = false; return 'stay'; },
-  startDrip: () => { const q = V.dr, r = dripPlan(); if (!r.ok) { toast(r.stop || r.msg); return 'keep'; } if (!q.bed.trim()) { toast('Isi nomor bed dulu'); $('bed').focus(); return 'keep'; } if (!addRun({k: 'i', bed: q.bed.trim(), name: q.name || 'Infus ' + fmtN(r.vol, 0) + ' mL', vol: r.vol, rate: r.rate, dur: r.min, floor: q.floor, f: S.gtt, cek: S.cekm, nc: Date.now() + S.cekm * 60000, cn: 0})) return 'keep'; $('toast').classList.remove('on'); MT.on = false; V.tab = 'pasien'; V.screen = 'home'; },
-  startPump: () => { const d = cur(); syncDur(); const p = planOf(); if (!p.ok) return 'keep'; if (!(V.bed || '').trim()) { toast('Isi nomor bed dulu'); $('bed').focus(); return 'keep'; } if (!addRun({k: 'p', bed: (V.bed || '').trim(), name: d.name + ' ' + V.dose.l, vol: p.vol, rate: p.vol / V.dur, dur: V.dur, floor: V.dose.lo})) return 'keep'; V.tab = 'pasien'; V.screen = 'home'; },
-  pumpRun: () => { const r = dripCalc(); if (!r.ok) return 'keep'; if (!(V.bed || '').trim()) { toast('Isi nomor bed dulu'); $('bed').focus(); return 'keep'; } const v = num(V.drip.v), dur = v / r.rate * 60; if (dur > 2880) { toast('Lebih dari 48 jam. Cek ulang angkanya.'); return 'keep'; } keepPrep(); if (!addRun({k: 'p', bed: (V.bed || '').trim(), name: (V.drip.n || 'Drip') + ' ' + r.doseTxt.replace(/ \(.*/, ''), vol: v, rate: r.rate / 60, dur})) return 'keep'; V.bed = ''; V.tab = 'pasien'; },
+  startDrip: () => { const q = V.dr, r = dripPlan(); if (!r.ok) { toast(r.stop || r.msg); return 'keep'; } if (!q.bed.trim()) { toast('Isi bed dulu'); $('bed').focus(); return 'keep'; } if (!addRun({k: 'i', bed: q.bed.trim(), name: q.name || 'Infus ' + fmtN(r.vol, 0) + ' mL', vol: r.vol, rate: r.rate, dur: r.min, floor: q.floor, f: S.gtt, cek: S.cekm, nc: Date.now() + S.cekm * 60000, cn: 0})) return 'keep'; $('toast').classList.remove('on'); MT.on = false; V.tab = 'pasien'; V.screen = 'home'; },
+  startPump: () => { const d = cur(); syncDur(); const p = planOf(); if (!p.ok) return 'keep'; if (!(V.bed || '').trim()) { toast('Isi bed dulu'); $('bed').focus(); return 'keep'; } if (!addRun({k: 'p', bed: (V.bed || '').trim(), name: d.name + ' ' + V.dose.l, vol: p.vol, rate: p.vol / V.dur, dur: V.dur, floor: V.dose.lo})) return 'keep'; V.tab = 'pasien'; V.screen = 'home'; },
+  pumpRun: () => { const r = dripCalc(); if (!r.ok) return 'keep'; if (!(V.bed || '').trim()) { toast('Isi bed dulu'); $('bed').focus(); return 'keep'; } const v = num(V.drip.v), dur = v / r.rate * 60; if (dur > 2880) { toast('Lebih dari 48 jam. Cek ulang angkanya.'); return 'keep'; } keepPrep(); if (!addRun({k: 'p', bed: (V.bed || '').trim(), name: (V.drip.n || 'Drip') + ' ' + r.doseTxt.replace(/ \(.*/, ''), vol: v, rate: r.rate / 60, dur})) return 'keep'; V.bed = ''; V.tab = 'pasien'; },
   cekOk: () => { const i = S.inf.find((x) => x.id === V.infId); cekDone(i); save(); AT.sync(); toast('Dicatat. Cek berikutnya ' + clock(i.nc)); return 'stay'; },
   openInf: (b) => { V.infId = b.id; V.confirmDel = null; TP.l = []; TP.r = 0; MT.on = false; V.screen = 'inf'; },
   hold: () => { const i = S.inf.find((x) => x.id === V.infId); if (i.paused) { i.paused = false; i.end = Date.now() + i.pl / i.rate * 60000; if (i.cek) { i.nc = Date.now() + i.cek * 60000; i.cn = 0; } } else { i.pl = mlLeft(i); i.paused = true; } const s = stage(i); i.ack = Math.min(i.ack, s); i.noted = Math.min(i.noted, s); save(); AT.sync(); return 'stay'; },
   setRem: () => { const i = S.inf.find((x) => x.id === V.infId), n = num($('rem').value); if (!(n >= 0) || n > i.vol) { toast('Isi angka 0 sampai ' + fmtN(i.vol, 0) + ' mL'); return 'keep'; } reRun(i, n, i.rate); toast('Waktu habis dihitung ulang'); return 'stay'; },
-  endInf: () => { const i = S.inf.find((x) => x.id === V.infId); if (V.confirmDel !== i.id && stage(i) < 2) { V.confirmDel = i.id; return 'stay'; } V.confirmDel = null; endRun(i); V.screen = 'home'; toast('Bed ' + i.bed + ' selesai'); },
+  endInf: () => { const i = S.inf.find((x) => x.id === V.infId); if (V.confirmDel !== i.id && stage(i) < 2) { V.confirmDel = i.id; return 'stay'; } V.confirmDel = null; endRun(i); V.screen = 'home'; toast(nb(i.bed) + ' selesai'); },
   accept: () => { if (!V.ack) return; S.accepted = Date.now(); S.accV = ACCV; save(); V.screen = V.gk ? 'ruang' : 'home'; },
   home: () => { V.screen = 'home'; V.confirmDel = null; MT.on = false; },
   toPick: () => { V.screen = 'pick'; V.confirmDel = null; },
